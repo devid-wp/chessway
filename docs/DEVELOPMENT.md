@@ -83,7 +83,7 @@ To reset the native database (destructive):
 | Format everything       | `make format`                             |
 | Backend tests           | `make test`                               |
 | Backend lint & types    | `ruff check .`, `mypy app tests`          |
-| Frontend                | `pnpm lint`, `pnpm typecheck`, `pnpm format` |
+| Frontend                | `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm test` |
 
 CI (`.github/workflows/ci.yml`) runs the same checks plus `next build` on every push to `main`
 and on every pull request.

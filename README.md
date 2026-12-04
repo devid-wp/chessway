@@ -109,7 +109,7 @@ Native development doesn't use them. With Docker installed: `make up`, `make dow
 ## Quality checks
 
 ```bash
-make check       # ruff, mypy, pytest, eslint, tsc, prettier — same as CI
+make check       # ruff, mypy, pytest, eslint, tsc, prettier, vitest — same as CI
 make test        # backend tests only
 ```
 

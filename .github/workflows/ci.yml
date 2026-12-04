@@ -48,4 +48,5 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run typecheck
       - run: pnpm run format:check
+      - run: pnpm run test
       - run: pnpm run build

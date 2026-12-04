@@ -28,7 +28,7 @@ function describe(state: BackendHealthState): { tone: Tone; label: string; detai
 
 const dotTone: Record<Tone, string> = {
   pending: "bg-muted-foreground/50 animate-pulse",
-  up: "bg-emerald-600",
+  up: "bg-win",
   down: "bg-destructive",
 };
 
@@ -37,7 +37,7 @@ export function BackendStatus() {
   const { tone, label, detail } = describe(state);
 
   return (
-    <div className="flex items-center justify-between gap-4 rounded-lg border bg-card px-4 py-3">
+    <div className="flex items-center justify-between gap-4 rounded-md border bg-background/40 px-4 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", dotTone[tone])} />
         <div className="min-w-0">

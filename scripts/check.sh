@@ -26,5 +26,6 @@ fi
 "$pnpm" run -s lint
 "$pnpm" run -s typecheck
 "$pnpm" run -s format:check
+"$pnpm" run -s test
 
 echo "All checks passed."

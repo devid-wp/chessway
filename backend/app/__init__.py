@@ -1,0 +1,1 @@
+"""Chessway backend application package."""

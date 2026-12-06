@@ -6,7 +6,7 @@ export interface BoardTheme {
 }
 
 export const BOARD_THEMES: readonly BoardTheme[] = [
-  { id: "chessway", name: "Chessway", light: "oklch(0.84 0.03 120)", dark: "oklch(0.5 0.07 156)" },
+  { id: "chessway", name: "Chessway", light: "#c5c8cd", dark: "#6b7280" },
   { id: "slate", name: "Slate", light: "oklch(0.82 0.015 240)", dark: "oklch(0.5 0.04 245)" },
   { id: "walnut", name: "Walnut", light: "oklch(0.85 0.05 80)", dark: "oklch(0.55 0.07 55)" },
 ];

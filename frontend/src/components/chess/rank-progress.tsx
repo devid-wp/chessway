@@ -35,7 +35,7 @@ export function RankProgress({
             index < filled
               ? index % 2 === 0
                 ? "bg-primary"
-                : "bg-[color-mix(in_oklch,var(--primary),white_12%)]"
+                : "bg-[#e4e4e7]"
               : "bg-surface-raised ring-1 ring-border ring-inset",
           )}
         />

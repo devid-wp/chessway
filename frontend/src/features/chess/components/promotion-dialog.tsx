@@ -55,7 +55,7 @@ export function PromotionDialog({
               onClick={() => onSelect(choice.piece)}
               aria-label={choice.name}
               title={choice.name}
-              className="grid size-14 place-items-center rounded-md bg-surface-raised ring-1 ring-border transition-colors ring-inset hover:bg-primary/25 hover:ring-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:size-16"
+              className="grid size-14 place-items-center rounded-md bg-surface-raised ring-1 ring-border transition-colors ring-inset hover:bg-accent hover:ring-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:size-16"
             >
               <PieceIcon color={color} type={choice.piece} className="size-11 sm:size-12" />
             </button>

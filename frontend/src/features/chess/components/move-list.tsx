@@ -2,39 +2,15 @@
 
 import { useEffect, useRef } from "react";
 
+import { AnnotatedSan } from "@/components/chess/move-annotation";
 import { cn } from "@/lib/utils";
+import type { AnnotationKind } from "@/types/api";
 
+import { toRows, type MoveCell } from "../lib/move-rows";
 import type { PlayedMove } from "../lib/types";
 
-interface Row {
-  number: number;
-  white?: { san: string; ply: number };
-  black?: { san: string; ply: number };
-}
-
-/** Groups moves into numbered rows, honouring a start position with Black to move. */
-function toRows(moves: readonly PlayedMove[], initialFen: string): Row[] {
-  const fields = initialFen.split(" ");
-  let number = Number(fields[5]) || 1;
-  const rows: Row[] = [];
-  let current: Row | null = null;
-  moves.forEach((move, index) => {
-    const entry = { san: move.san, ply: index + 1 };
-    if (move.color === "w") {
-      current = { number, white: entry };
-      rows.push(current);
-    } else {
-      if (!current || current.black) {
-        current = { number };
-        rows.push(current);
-      }
-      current.black = entry;
-      number += 1;
-      current = null;
-    }
-  });
-  return rows;
-}
+const BUTTON =
+  "h-8 truncate rounded-md px-2 text-left font-mono text-[13px] transition-colors disabled:cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
 /**
  * SAN move list. Clicking a move shows that position. `ply` is the number of
@@ -46,6 +22,8 @@ export function MoveList({
   ply,
   onSelect,
   emptyMessage = "No moves yet",
+  annotations,
+  onlyPlies,
   className,
 }: {
   moves: readonly PlayedMove[];
@@ -53,6 +31,13 @@ export function MoveList({
   ply: number;
   onSelect?: (ply: number) => void;
   emptyMessage?: string;
+  /** Annotation per ply, shown right after the move (`Nf3!`). */
+  annotations?: Readonly<Record<number, AnnotationKind>>;
+  /**
+   * When set, only these plies are listed (a filter by annotation). Each entry still
+   * selects its own position, so the board always matches the move that was clicked.
+   */
+  onlyPlies?: readonly number[];
   className?: string;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
@@ -71,23 +56,54 @@ export function MoveList({
     );
   }
 
-  const cell = (entry: Row["white"], placeholder: string) =>
-    entry ? (
-      <button
-        type="button"
-        disabled={!onSelect}
-        onClick={() => onSelect?.(entry.ply)}
-        aria-current={entry.ply === ply ? "step" : undefined}
-        className={cn(
-          "h-7 truncate rounded-[4px] px-2 text-left font-mono text-[13px] transition-colors disabled:cursor-default",
-          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-          entry.ply === ply
-            ? "bg-primary/25 text-foreground"
-            : "text-muted-foreground enabled:hover:bg-surface-raised enabled:hover:text-foreground",
-        )}
-      >
-        {entry.san}
-      </button>
+  const button = (cell: MoveCell, prefix?: string) => (
+    <button
+      type="button"
+      disabled={!onSelect}
+      onClick={() => onSelect?.(cell.ply)}
+      aria-current={cell.ply === ply ? "step" : undefined}
+      className={cn(
+        BUTTON,
+        prefix && "w-full",
+        cell.ply === ply
+          ? "bg-surface-raised text-foreground ring-1 ring-border-strong"
+          : "text-muted-foreground enabled:hover:bg-surface-raised enabled:hover:text-foreground",
+        annotations?.[cell.ply] === "brilliant" && cell.ply !== ply && "text-foreground",
+      )}
+    >
+      {prefix && <span className="mr-1.5 text-subtle-foreground tabular">{prefix}</span>}
+      <AnnotatedSan san={cell.san} kind={annotations?.[cell.ply]} />
+    </button>
+  );
+
+  if (onlyPlies) {
+    const byPly = new Map<number, { cell: MoveCell; label: string }>();
+    for (const row of rows) {
+      if (row.white) byPly.set(row.white.ply, { cell: row.white, label: `${row.number}.` });
+      if (row.black) byPly.set(row.black.ply, { cell: row.black, label: `${row.number}…` });
+    }
+    const entries = onlyPlies.flatMap((p) => byPly.get(p) ?? []);
+    if (entries.length === 0) {
+      return (
+        <p className={cn("px-4 py-6 text-center text-xs text-subtle-foreground", className)}>
+          No moves match this filter.
+        </p>
+      );
+    }
+    return (
+      <ol ref={listRef} aria-label="Filtered moves" className={cn("overflow-y-auto", className)}>
+        {entries.map(({ cell, label }) => (
+          <li key={cell.ply} className="border-b border-border/60 px-2 last:border-b-0">
+            {button(cell, label)}
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  const slot = (cell: MoveCell | undefined, placeholder: string) =>
+    cell ? (
+      button(cell)
     ) : (
       <span className="h-7 px-2 font-mono text-[13px] leading-7 text-subtle-foreground">
         {placeholder}
@@ -99,13 +115,13 @@ export function MoveList({
       {rows.map((row, index) => (
         <li
           key={`${row.number}-${index}`}
-          className="grid grid-cols-[2.5rem_1fr_1fr] items-center gap-1 px-2 odd:bg-background/30"
+          className="grid grid-cols-[2.5rem_1fr_1fr] items-center gap-1 border-b border-border/60 px-2 last:border-b-0"
         >
           <span className="pl-2 font-mono text-xs text-subtle-foreground tabular">
             {row.number}.
           </span>
-          {cell(row.white, "…")}
-          {cell(row.black, "")}
+          {slot(row.white, "…")}
+          {slot(row.black, "")}
         </li>
       ))}
     </ol>

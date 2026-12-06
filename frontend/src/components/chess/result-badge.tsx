@@ -1,26 +1,26 @@
-import type { GameResult } from "@/demo/dashboard";
 import { cn } from "@/lib/utils";
 
-const LETTER: Record<GameResult, string> = { win: "W", draw: "D", loss: "L" };
+/** A game result from one player's point of view. */
+export type GameResult = "win" | "draw" | "loss";
+
 const LABEL: Record<GameResult, string> = { win: "Win", draw: "Draw", loss: "Loss" };
 
 export const resultTone: Record<GameResult, string> = {
-  win: "bg-win/15 text-win ring-win/25",
-  draw: "bg-draw/15 text-draw ring-draw/25",
-  loss: "bg-loss/15 text-loss ring-loss/25",
+  win: "bg-win/10 text-win ring-win/20",
+  draw: "bg-surface-raised text-muted-foreground ring-border",
+  loss: "bg-loss/10 text-loss ring-loss/20",
 };
 
 export function ResultBadge({ result, className }: { result: GameResult; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-[4px] font-mono text-[11px] font-semibold ring-1 ring-inset",
+        "inline-flex h-6 w-12 shrink-0 items-center justify-center rounded-md text-xs font-medium ring-1 ring-inset",
         resultTone[result],
         className,
       )}
     >
-      <span aria-hidden>{LETTER[result]}</span>
-      <span className="sr-only">{LABEL[result]}</span>
+      {LABEL[result]}
     </span>
   );
 }

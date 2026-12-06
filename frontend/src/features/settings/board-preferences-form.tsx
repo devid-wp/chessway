@@ -15,7 +15,7 @@ export function BoardPreferencesForm() {
           {BOARD_THEMES.map((theme) => (
             <label
               key={theme.id}
-              className="group flex cursor-pointer flex-col gap-2 rounded-md border p-2 transition-colors hover:border-foreground/20 has-[:checked]:border-primary/60 has-[:checked]:bg-primary/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+              className="group flex cursor-pointer flex-col gap-2 rounded-md border p-2 transition-colors hover:border-foreground/20 has-[:checked]:border-foreground/60 has-[:checked]:bg-surface-raised has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
             >
               <input
                 type="radio"

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Panel } from "@/components/page/panel";
+import { inputClass } from "@/components/ui/input";
 
 export function SettingsSection({
   id,
@@ -30,5 +31,4 @@ export function SettingsSection({
   );
 }
 
-export const fieldClass =
-  "h-9 w-full rounded-md border bg-background/50 px-3 text-sm text-foreground placeholder:text-subtle-foreground disabled:cursor-not-allowed disabled:opacity-70";
+export const fieldClass = `h-9 ${inputClass}`;

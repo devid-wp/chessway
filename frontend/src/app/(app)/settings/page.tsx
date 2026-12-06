@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { PageHeader } from "@/components/page/page-header";
-import { DEMO_PLAYER } from "@/demo/dashboard";
+import { AccountSection } from "@/features/profile/account-section";
+import { ProfileForm } from "@/features/profile/profile-form";
 import { BoardPreferencesForm } from "@/features/settings/board-preferences-form";
-import { fieldClass, SettingsSection } from "@/features/settings/settings-section";
+import { SettingsSection } from "@/features/settings/settings-section";
 import { BackendStatus } from "@/features/system-status/backend-status";
 
 export const metadata: Metadata = { title: "Settings" };
 
 const SECTIONS = [
   { id: "profile", label: "Profile" },
+  { id: "account", label: "Account" },
   { id: "board", label: "Board" },
   { id: "system", label: "System" },
 ] as const;
@@ -20,7 +23,7 @@ export default function SettingsPage() {
       <PageHeader
         eyebrow="Settings"
         title="Settings"
-        description="Manage your profile, board appearance and preferences."
+        description="Manage your profile, account, board appearance and preferences."
       />
 
       <nav aria-label="Settings sections" className="-mt-2 flex gap-1 overflow-x-auto border-b">
@@ -38,18 +41,20 @@ export default function SettingsPage() {
       <SettingsSection
         id="profile"
         title="Profile"
-        description="Accounts arrive in the next stage. Until then these fields show the demo profile and can't be edited."
+        description="How other players see you. Usernames are unique and not case-sensitive."
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-            Display name
-            <input className={fieldClass} defaultValue={DEMO_PLAYER.displayName} disabled />
-          </label>
-          <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-            Username
-            <input className={fieldClass} defaultValue={DEMO_PLAYER.username} disabled />
-          </label>
-        </div>
+        <ProfileForm />
+      </SettingsSection>
+
+      <SettingsSection
+        id="account"
+        title="Account"
+        description="Sign-in methods and active sessions."
+      >
+        {/* Reads ?linked / ?error after returning from Google. */}
+        <Suspense fallback={<div className="h-40 animate-pulse rounded-md bg-surface-raised" />}>
+          <AccountSection />
+        </Suspense>
       </SettingsSection>
 
       <SettingsSection

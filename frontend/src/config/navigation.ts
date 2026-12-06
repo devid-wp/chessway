@@ -1,6 +1,8 @@
 import {
   BookOpen,
   GraduationCap,
+  History,
+  Lightbulb,
   LayoutDashboard,
   MessagesSquare,
   Microscope,
@@ -28,10 +30,17 @@ export const primaryNav = [
     icon: LayoutDashboard,
   },
   {
-    href: "/play",
-    label: "Play",
-    description: "Start a game against a person or the engine.",
-    icon: Swords,
+    href: "/games",
+    label: "My Games",
+    shortLabel: "Games",
+    description: "Your imported Chess.com games, ready to review.",
+    icon: History,
+  },
+  {
+    href: "/insights",
+    label: "Insights",
+    description: "Patterns in your results, openings and time controls.",
+    icon: Lightbulb,
   },
   {
     href: "/analyze",
@@ -40,10 +49,11 @@ export const primaryNav = [
     icon: Microscope,
   },
   {
-    href: "/learn",
-    label: "Learn",
-    description: "Structured lessons on tactics, strategy and endgames.",
-    icon: GraduationCap,
+    href: "/coach",
+    label: "AI Coach",
+    shortLabel: "Coach",
+    description: "Plain-language explanations of your games.",
+    icon: MessagesSquare,
   },
   {
     href: "/openings",
@@ -52,17 +62,22 @@ export const primaryNav = [
     icon: BookOpen,
   },
   {
+    href: "/play",
+    label: "Play",
+    description: "Start a game against a person or the engine.",
+    icon: Swords,
+  },
+  {
+    href: "/learn",
+    label: "Learn",
+    description: "Structured lessons on tactics, strategy and endgames.",
+    icon: GraduationCap,
+  },
+  {
     href: "/puzzles",
     label: "Puzzles",
     description: "Sharpen calculation with rated tactical puzzles.",
     icon: Puzzle,
-  },
-  {
-    href: "/coach",
-    label: "AI Coach",
-    shortLabel: "Coach",
-    description: "Plain-language explanations of your games.",
-    icon: MessagesSquare,
   },
 ] as const satisfies readonly NavItem[];
 
@@ -76,9 +91,10 @@ export const settingsNav = {
 /** Items pinned to the mobile tab bar; everything else lives in the "More" drawer. */
 export const mobileTabHrefs: readonly NavItem["href"][] = [
   "/dashboard",
+  "/games",
+  "/insights",
+  "/coach",
   "/play",
-  "/analyze",
-  "/puzzles",
 ];
 
 const allNav: readonly NavItem[] = [...primaryNav, settingsNav];

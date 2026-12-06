@@ -8,8 +8,8 @@ import { UserMenu } from "@/components/shell/user-menu";
 import { primaryNav, settingsNav } from "@/config/navigation";
 
 const groups = [
-  { label: "Play", items: primaryNav.slice(0, 3) },
-  { label: "Improve", items: primaryNav.slice(3) },
+  { label: "Review", items: primaryNav.slice(0, 5) },
+  { label: "Play and train", items: primaryNav.slice(5) },
 ] as const;
 
 /** Desktop navigation: icon rail at `md`, full sidebar from `lg`. */
@@ -30,7 +30,7 @@ export function AppSidebar() {
       <nav aria-label="Primary" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 pt-3">
         {groups.map((group, index) => (
           <div key={group.label} className="flex flex-col gap-1">
-            <p className="hidden px-2.5 pb-1 font-mono text-[10px] tracking-[0.14em] text-subtle-foreground uppercase lg:block">
+            <p className="hidden px-2.5 pb-1 text-xs font-medium text-subtle-foreground lg:block">
               {group.label}
             </p>
             {index > 0 && (

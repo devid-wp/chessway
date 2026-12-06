@@ -29,7 +29,7 @@ export function NavLink({ item }: { item: NavItem }) {
       <span
         aria-hidden
         className={cn(
-          "absolute top-1/2 -left-3 h-4 w-[3px] -translate-y-1/2 rounded-r-[2px] bg-primary transition-opacity",
+          "absolute top-1/2 -left-3 h-4 w-[3px] -translate-y-1/2 rounded-r-[2px] bg-foreground transition-opacity",
           active ? "opacity-100" : "opacity-0",
         )}
       />
@@ -38,7 +38,7 @@ export function NavLink({ item }: { item: NavItem }) {
         strokeWidth={1.75}
         className={cn(
           "size-[18px] shrink-0 transition-colors",
-          active ? "text-win" : "text-subtle-foreground group-hover:text-muted-foreground",
+          active ? "text-foreground" : "text-subtle-foreground group-hover:text-muted-foreground",
         )}
       />
       <span className="truncate md:sr-only lg:not-sr-only">{item.label}</span>

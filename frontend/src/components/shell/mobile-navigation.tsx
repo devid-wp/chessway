@@ -47,13 +47,13 @@ export function MobileNavigation() {
                   <span
                     className={cn(
                       "grid h-7 w-12 place-items-center rounded-full transition-colors",
-                      active && "bg-primary/20",
+                      active && "bg-accent",
                     )}
                   >
                     <Icon
                       aria-hidden
                       strokeWidth={1.75}
-                      className={cn("size-5", active && "text-win")}
+                      className={cn("size-5", active && "text-foreground")}
                     />
                   </span>
                   {tab.shortLabel ?? tab.label}
@@ -69,10 +69,10 @@ export function MobileNavigation() {
                 <span
                   className={cn(
                     "grid h-7 w-12 place-items-center rounded-full transition-colors",
-                    moreActive && "bg-primary/20",
+                    moreActive && "bg-accent",
                   )}
                 >
-                  <Ellipsis aria-hidden className={cn("size-5", moreActive && "text-win")} />
+                  <Ellipsis aria-hidden className={cn("size-5", moreActive && "text-foreground")} />
                 </span>
                 More
               </Dialog.Trigger>
@@ -109,7 +109,7 @@ export function MobileNavigation() {
                                 strokeWidth={1.75}
                                 className={cn(
                                   "size-[18px]",
-                                  active ? "text-win" : "text-muted-foreground",
+                                  active ? "text-foreground" : "text-muted-foreground",
                                 )}
                               />
                             </span>

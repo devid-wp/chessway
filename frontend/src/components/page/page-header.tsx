@@ -23,16 +23,12 @@ export function PageHeader({
       )}
     >
       <div className="flex min-w-0 flex-col gap-1.5">
-        {eyebrow && (
-          <p className="font-mono text-[11px] tracking-[0.14em] text-subtle-foreground uppercase">
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-[28px]">
+        {eyebrow && <p className="text-[13px] font-medium text-subtle-foreground">{eyebrow}</p>}
+        <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-balance sm:text-4xl sm:leading-11">
           {title}
         </h1>
         {description && (
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+          <p className="max-w-2xl text-base leading-6 text-muted-foreground">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}

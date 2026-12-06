@@ -31,7 +31,7 @@ export function EmptyState({
           {/* A single board square in the corner: a quiet chess cue, not decoration. */}
           <span
             aria-hidden
-            className="absolute -top-px -right-px size-2 rounded-tr-md bg-primary/70"
+            className="absolute -top-px -right-px size-2 rounded-tr-md bg-muted-foreground/60"
           />
           <Icon aria-hidden className="size-[18px] text-muted-foreground" />
         </div>

@@ -2,7 +2,7 @@
 
 import { History, Play } from "lucide-react";
 
-import { StatusTag } from "@/components/page/demo-badge";
+import { StatusTag } from "@/components/page/status-tag";
 import { Panel } from "@/components/page/panel";
 import { Button } from "@/components/ui/button";
 import { TIME_CONTROLS, type TimeControl } from "@/features/chess/lib/clock";

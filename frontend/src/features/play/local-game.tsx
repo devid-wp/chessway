@@ -3,7 +3,7 @@
 import { Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { StatusTag } from "@/components/page/demo-badge";
+import { StatusTag } from "@/components/page/status-tag";
 import { Panel } from "@/components/page/panel";
 import { Button } from "@/components/ui/button";
 import { Chessboard } from "@/features/chess/components/chessboard";

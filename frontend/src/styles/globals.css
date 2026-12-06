@@ -6,8 +6,8 @@
 
 /*
  * Chessway design tokens.
- * Graphite surfaces with a faint green cast, one deep-green accent, and a
- * small set of semantic colors (win / draw / loss) used for chess results.
+ * Dark graphite monochrome (see stitch_chessway_analytics_platform/chessway/DESIGN.md).
+ * Color is reserved for chess meaning: win / draw (warning) / loss and info.
  * The app is dark-only for now; the `dark` class on <html> keeps shadcn's
  * `dark:` variants aligned with these values.
  */
@@ -15,13 +15,15 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-jetbrains-mono);
   --font-heading: var(--font-sans);
 
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-subtle-foreground: var(--subtle-foreground);
   --color-win: var(--win);
+  --color-info: var(--info);
+  --color-border-strong: var(--border-strong);
   --color-draw: var(--draw);
   --color-loss: var(--loss);
   --color-board-light: var(--board-light);
@@ -68,59 +70,61 @@
 :root {
   color-scheme: dark;
 
-  /* Surfaces, from deepest to most raised. */
-  --background: oklch(0.162 0.004 165);
-  --surface: oklch(0.188 0.005 165);
-  --surface-raised: oklch(0.222 0.006 165);
+  /* Surfaces, from the canvas up (Friendly Premium graphite). */
+  --background: #121214;
+  --surface: #1a1a1e;
+  --surface-raised: #222227;
   --card: var(--surface);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.21 0.006 165);
+  --popover: var(--surface-raised);
   --popover-foreground: var(--foreground);
 
   /* Text. */
-  --foreground: oklch(0.94 0.005 140);
-  --muted-foreground: oklch(0.7 0.01 160);
-  --subtle-foreground: oklch(0.56 0.01 160);
+  --foreground: #f4f4f6;
+  --muted-foreground: #9ca3af;
+  --subtle-foreground: #6b7280;
 
-  /* Brand: deep green. */
-  --primary: oklch(0.56 0.12 156);
-  --primary-foreground: oklch(0.985 0.008 150);
-  --ring: oklch(0.72 0.13 156);
+  /* Primary action is neutral: off-white on graphite. */
+  --primary: #f4f4f6;
+  --primary-foreground: #121214;
+  --ring: #9ca3af;
 
   --secondary: var(--surface-raised);
   --secondary-foreground: var(--foreground);
   --muted: var(--surface-raised);
-  --accent: oklch(0.245 0.008 165);
+  --accent: var(--surface-raised);
   --accent-foreground: var(--foreground);
 
-  /* Results and semantic accents. */
-  --win: oklch(0.77 0.14 154);
-  --draw: oklch(0.8 0.1 85);
-  --loss: oklch(0.69 0.16 25);
+  /* Restrained semantic colors: results and move quality only. */
+  --win: #22c55e;
+  --draw: #f59e0b;
+  --loss: #ef4444;
+  --info: #3b82f6;
   --destructive: var(--loss);
 
-  /* Board. */
-  --board-light: oklch(0.84 0.03 120);
-  --board-dark: oklch(0.5 0.07 156);
+  /* Board: graphite squares, as in the designs. */
+  --board-light: #c5c8cd;
+  --board-dark: #6b7280;
 
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 12%);
+  --border: #2c2c32;
+  --border-strong: #3f3f46;
+  --input: #2c2c32;
 
   --chart-1: var(--win);
   --chart-2: var(--draw);
   --chart-3: var(--loss);
-  --chart-4: oklch(0.72 0.08 235);
+  --chart-4: var(--info);
   --chart-5: var(--muted-foreground);
 
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  --sidebar: oklch(0.142 0.004 165);
+  --sidebar: #121214;
   --sidebar-foreground: var(--muted-foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.205 0.007 165);
+  --sidebar-accent: var(--surface-raised);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: oklch(1 0 0 / 7%);
+  --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 }
 
@@ -130,13 +134,13 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "cv11";
   }
   html {
     @apply font-sans;
   }
   ::selection {
-    background: oklch(0.56 0.12 156 / 45%);
+    background: rgb(156 163 175 / 35%);
   }
 }
 

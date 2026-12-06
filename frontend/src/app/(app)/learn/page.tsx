@@ -1,7 +1,7 @@
 import { GraduationCap } from "lucide-react";
 import type { Metadata } from "next";
 
-import { StatusTag } from "@/components/page/demo-badge";
+import { StatusTag } from "@/components/page/status-tag";
 import { EmptyState } from "@/components/page/empty-state";
 import { PageHeader } from "@/components/page/page-header";
 import { Panel } from "@/components/page/panel";
@@ -57,7 +57,7 @@ export default function LearnPage() {
               <li key={track.name} className="flex items-start gap-4 px-4 py-4">
                 <span
                   aria-hidden
-                  className="grid size-10 shrink-0 place-items-center rounded-md bg-surface-raised font-mono text-sm font-semibold text-win ring-1 ring-border ring-inset"
+                  className="grid size-10 shrink-0 place-items-center rounded-md bg-surface-raised font-mono text-sm font-semibold text-foreground ring-1 ring-border ring-inset"
                 >
                   {track.code}
                 </span>

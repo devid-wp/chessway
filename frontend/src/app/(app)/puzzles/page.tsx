@@ -1,7 +1,7 @@
 import { Puzzle } from "lucide-react";
 import type { Metadata } from "next";
 
-import { StatusTag } from "@/components/page/demo-badge";
+import { StatusTag } from "@/components/page/status-tag";
 import { EmptyState } from "@/components/page/empty-state";
 import { PageHeader } from "@/components/page/page-header";
 import { Panel } from "@/components/page/panel";

@@ -74,7 +74,7 @@ export default function OpeningsPage() {
             <ul className="divide-y">
               {ECO_VOLUMES.map((volume) => (
                 <li key={volume.code} className="flex items-center gap-4 px-4 py-3">
-                  <span className="w-16 shrink-0 font-mono text-xs whitespace-nowrap text-win">
+                  <span className="w-16 shrink-0 font-mono text-xs whitespace-nowrap text-foreground">
                     {volume.code}00–{volume.code}99
                   </span>
                   <div className="min-w-0">

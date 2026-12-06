@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chessway — Overview</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#e5e1e4",
+            "surface-bright": "#39393b",
+            "inverse-surface": "#e5e1e4",
+            "tertiary-fixed-dim": "#adc6ff",
+            "secondary-fixed": "#dce3f0",
+            "surface-tint": "#c6c6c8",
+            "on-tertiary-container": "#0060ce",
+            "on-tertiary-fixed": "#001a42",
+            "inverse-primary": "#5d5e60",
+            "outline-variant": "#44474a",
+            "primary-fixed": "#e2e2e4",
+            "on-primary": "#2f3132",
+            "tertiary-container": "#d8e2ff",
+            "primary-container": "#e2e2e4",
+            "surface-container-low": "#1b1b1d",
+            "tertiary": "#ffffff",
+            "surface-dim": "#131315",
+            "surface-container-high": "#2a2a2c",
+            "primary-fixed-dim": "#c6c6c8",
+            "on-tertiary": "#002e6a",
+            "on-background": "#e5e1e4",
+            "secondary": "#c0c7d3",
+            "surface-container-lowest": "#0e0e10",
+            "on-error-container": "#ffdad6",
+            "inverse-on-surface": "#303032",
+            "error-container": "#93000a",
+            "surface": "#131315",
+            "on-secondary-fixed": "#151c25",
+            "secondary-fixed-dim": "#c0c7d3",
+            "on-secondary": "#2a313b",
+            "on-primary-fixed-variant": "#454749",
+            "outline": "#8f9194",
+            "background": "#131315",
+            "surface-variant": "#353437",
+            "on-surface-variant": "#c5c7c9",
+            "on-error": "#690005",
+            "on-secondary-container": "#afb5c2",
+            "secondary-container": "#404752",
+            "tertiary-fixed": "#d8e2ff",
+            "on-primary-container": "#636466",
+            "primary": "#ffffff",
+            "on-primary-fixed": "#1a1c1d",
+            "on-tertiary-fixed-variant": "#004395",
+            "error": "#ffb4ab",
+            "on-secondary-fixed-variant": "#404752",
+            "surface-container": "#201f21",
+            "surface-container-highest": "#353437"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1.25rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "display-lg-mobile": ["Inter"],
+            "display-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "mono-notation": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "mono-notation": ["13px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-surface-container-highest selection:text-on-surface">
+<div class="flex min-h-screen w-full">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col justify-between h-screen w-60 px-space-md py-space-lg bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant sticky top-0 shrink-0">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm px-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center overflow-hidden border border-outline-variant">
+<img alt="Chessway logo" class="w-full h-full object-cover" data-alt="Minimalist geometric chess knight emblem rendered in crisp matte white on a deep charcoal graphite background. Studio-lit with soft directional highlights, clean modern SaaS brand mark aesthetic, high contrast monochromatic palette, sharp vector-like precision." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtOb5MNnzRYd7ytYhadzkYYTvZk4xCfdyOouZCSHWlF8eHnLDqtXbhJc0s2TAZcSb-Vf7FbB3zQlonQNgbWAtUIBUwROJBnS3UAtIg0KVxuKdhBVb6lj2RqCP2jkfn1sBGKkTOognf1tluo1ApPqxykaGfpKRrxbqgHje2wdpG2CWdK5Z7_lMZ6DgY6XsZOpQA8SNDsFU-joXPa3TWvEFis2kBUepS8TtGY5PN1Lk"/>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-tight">Chessway</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Analytics</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg bg-surface-container-high text-on-surface dark:text-on-surface font-semibold font-label-md text-label-md transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface font-label-md text-label-md transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span>Insights</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface font-label-md text-label-md transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">sports_esports</span>
+<span>My Games</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface font-label-md text-label-md transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span>Analysis</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface font-label-md text-label-md transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span>AI Coach</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface font-label-md text-label-md transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span>Openings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Settings -->
+<div class="flex flex-col gap-space-xs pt-space-md border-t border-outline-variant">
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface font-label-md text-label-md transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 bg-surface dark:bg-surface">
+<div class="flex justify-between items-center w-full px-space-lg py-space-sm max-w-7xl mx-auto gap-space-md">
+<!-- Left: Mobile Brand + Search Bar -->
+<div class="flex items-center gap-space-md flex-1 max-w-md">
+<span class="md:hidden font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Chessway</span>
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-10 pr-space-md py-1.5 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-outline transition-colors duration-150" placeholder="Search games, openings, or opponents..." type="text"/>
+</div>
+</div>
+<!-- Right: Synced Status, Notifications, Profile -->
+<div class="flex items-center gap-space-md">
+<div class="hidden sm:flex items-center gap-1.5 px-space-sm py-1 rounded-lg bg-surface-container-low border border-outline-variant">
+<span class="w-2 h-2 rounded-full" style="background-color: #22C55E;"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chess.com Synced</span>
+</div>
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant hover:border-outline transition-colors duration-150" type="button">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Friendly portrait of a young adult chess player in a calm, softly lit study room, wearing a minimalist dark charcoal crewneck sweater. Neutral dark graphite background, natural warm key light, editorial portrait photography style matching a premium dark-mode SaaS interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3qjkrkhVsUru7RJZjdJzwVv9Ybh4AkSMkBEUsRcQecP34KAwmjNCINw_HUvShSEVq0834ymLd2Y9YQzijhx8YXobKNJffVd4swgLZdcs6a70hsTnTV9wLvnjIPg-08gO2dgzyW6tRldiM-BkqKaDUxiCBw3UOE2iJDnFxpnu3GLhQ2i4F-HepttJiCesIUB916_gEiCvG4m4oTXEKnT9MBF5SpXS1INhtUltPSNw"/>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-space-lg py-space-lg flex flex-col gap-space-lg">
+<!-- 1. Friendly Personalized Greeting -->
+<section class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Welcome back, Alex</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Your Rapid rating is up +24 points this month, and your opening accuracy is trending steady.</p>
+</div>
+<button class="inline-flex items-center justify-center gap-space-sm bg-primary text-on-primary hover:bg-primary-fixed px-space-md py-2 rounded-lg font-label-md text-label-md transition-colors duration-150 shrink-0" id="sync-btn" type="button">
+<span class="material-symbols-outlined" id="sync-icon">sync</span>
+<span id="sync-text">Sync Recent Games</span>
+</button>
+</section>
+<!-- 2. Key Statistics (4 clean metrics) -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Games Analyzed</span>
+<span class="font-display-lg text-display-lg text-on-surface tabular-nums">142</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Win Rate</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-display-lg text-display-lg text-on-surface tabular-nums">54.2%</span>
+<span class="font-label-md text-label-md tabular-nums" style="color: #22C55E;">+3.1%</span>
+</div>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Average Accuracy</span>
+<span class="font-display-lg text-display-lg text-on-surface tabular-nums">78.4%</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Current Rating</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-display-lg text-display-lg text-on-surface tabular-nums">1,482</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rapid</span>
+</div>
+</div>
+</section>
+<!-- 3. Performance Trend Section (30-Day Rating & Accuracy Chart) -->
+<section class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Performance Trend</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="chart-subtitle">30-day Rapid rating progression</p>
+</div>
+<div class="inline-flex items-center p-1 rounded-lg bg-surface-container border border-outline-variant self-start sm:self-auto">
+<button class="px-space-md py-1 rounded-md font-label-md text-label-md bg-surface-container-high text-on-surface transition-colors duration-150" id="toggle-rating" type="button">Rating</button>
+<button class="px-space-md py-1 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="toggle-accuracy" type="button">Accuracy</button>
+</div>
+</div>
+<!-- Spacious SVG Chart -->
+<div class="w-full h-64 relative">
+<svg class="w-full h-full overflow-visible" id="trend-chart" preserveaspectratio="none" viewbox="0 0 800 220">
+<!-- Soft Gridlines -->
+<line stroke="#44474a" stroke-dasharray="4 4" stroke-opacity="0.35" stroke-width="1" x1="48" x2="780" y1="20" y2="20"></line>
+<line stroke="#44474a" stroke-dasharray="4 4" stroke-opacity="0.35" stroke-width="1" x1="48" x2="780" y1="70" y2="70"></line>
+<line stroke="#44474a" stroke-dasharray="4 4" stroke-opacity="0.35" stroke-width="1" x1="48" x2="780" y1="120" y2="120"></line>
+<line stroke="#44474a" stroke-opacity="0.35" stroke-width="1" x1="48" x2="780" y1="170" y2="170"></line>
+<!-- Y-Axis Labels -->
+<text fill="#8f9194" font-family="JetBrains Mono, monospace" font-size="11" id="y-label-3" text-anchor="end" x="38" y="24">1500</text>
+<text fill="#8f9194" font-family="JetBrains Mono, monospace" font-size="11" id="y-label-2" text-anchor="end" x="38" y="74">1480</text>
+<text fill="#8f9194" font-family="JetBrains Mono, monospace" font-size="11" id="y-label-1" text-anchor="end" x="38" y="124">1460</text>
+<text fill="#8f9194" font-family="JetBrains Mono, monospace" font-size="11" id="y-label-0" text-anchor="end" x="38" y="174">1440</text>
+<!-- X-Axis Labels -->
+<text fill="#8f9194" font-family="Inter, sans-serif" font-size="11" text-anchor="start" x="48" y="198">30 days ago</text>
+<text fill="#8f9194" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="292" y="198">20 days ago</text>
+<text fill="#8f9194" font-family="Inter, sans-serif" font-size="11" text-anchor="middle" x="536" y="198">10 days ago</text>
+<text fill="#8f9194" font-family="Inter, sans-serif" font-size="11" text-anchor="end" x="780" y="198">Today</text>
+<!-- Area Fill -->
+<defs>
+<lineargradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#e5e1e4" stop-opacity="0.16"></stop>
+<stop offset="100%" stop-color="#e5e1e4" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<path d="M48,145 L129,138 L210,142 L292,118 L373,124 L454,96 L536,102 L617,74 L698,68 L780,44 L780,170 L48,170 Z" fill="url(#chartGradient)" id="chart-area"></path>
+<!-- Trend Line -->
+<path d="M48,145 L129,138 L210,142 L292,118 L373,124 L454,96 L536,102 L617,74 L698,68 L780,44" fill="none" id="chart-line" stroke="#e5e1e4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25"></path>
+<!-- End Point Dot -->
+<circle cx="780" cy="44" fill="#ffffff" id="chart-dot" r="4.5" stroke="#131315" stroke-width="2"></circle>
+</svg>
+</div>
+</section>
+<!-- Bottom Grid: Recent Games (Left 7 cols) + Personalized Recommendation (Right 5 cols) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- 4. Recent Games -->
+<div class="lg:col-span-7 bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Recent Games</h2>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" href="#">View all</a>
+</div>
+<div class="flex flex-col divide-y divide-outline-variant">
+<!-- Game 1 -->
+<div class="py-space-sm flex items-center justify-between gap-space-md hover:bg-surface-container rounded-lg px-space-sm -mx-space-sm transition-colors duration-150">
+<div class="flex items-center gap-space-md min-w-0">
+<span class="px-2 py-0.5 rounded-md font-label-sm text-label-sm shrink-0" style="background-color: rgba(34, 197, 94, 0.12); color: #22C55E;">Win</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface truncate">vs. M_Karpov92 <span class="text-on-surface-variant font-mono-notation text-mono-notation">(1495)</span></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Queen's Gambit Declined</span>
+</div>
+</div>
+<a class="px-space-sm py-1 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high transition-colors duration-150 shrink-0" href="#">Analyze</a>
+</div>
+<!-- Game 2 -->
+<div class="py-space-sm flex items-center justify-between gap-space-md hover:bg-surface-container rounded-lg px-space-sm -mx-space-sm transition-colors duration-150">
+<div class="flex items-center gap-space-md min-w-0">
+<span class="px-2 py-0.5 rounded-md font-label-sm text-label-sm shrink-0" style="background-color: rgba(239, 68, 68, 0.12); color: #EF4444;">Loss</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface truncate">vs. Elena_Chess <span class="text-on-surface-variant font-mono-notation text-mono-notation">(1510)</span></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Sicilian Defense: Najdorf</span>
+</div>
+</div>
+<a class="px-space-sm py-1 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high transition-colors duration-150 shrink-0" href="#">Analyze</a>
+</div>
+<!-- Game 3 -->
+<div class="py-space-sm flex items-center justify-between gap-space-md hover:bg-surface-container rounded-lg px-space-sm -mx-space-sm transition-colors duration-150">
+<div class="flex items-center gap-space-md min-w-0">
+<span class="px-2 py-0.5 rounded-md font-label-sm text-label-sm shrink-0" style="background-color: rgba(34, 197, 94, 0.12); color: #22C55E;">Win</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface truncate">vs. RookRoller88 <span class="text-on-surface-variant font-mono-notation text-mono-notation">(1468)</span></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Italian Game: Giuoco Piano</span>
+</div>
+</div>
+<a class="px-space-sm py-1 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high transition-colors duration-150 shrink-0" href="#">View</a>
+</div>
+<!-- Game 4 -->
+<div class="py-space-sm flex items-center justify-between gap-space-md hover:bg-surface-container rounded-lg px-space-sm -mx-space-sm transition-colors duration-150">
+<div class="flex items-center gap-space-md min-w-0">
+<span class="px-2 py-0.5 rounded-md font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant shrink-0">Draw</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface truncate">vs. TacticNinja <span class="text-on-surface-variant font-mono-notation text-mono-notation">(1479)</span></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Caro-Kann Defense</span>
+</div>
+</div>
+<a class="px-space-sm py-1 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high transition-colors duration-150 shrink-0" href="#">View</a>
+</div>
+</div>
+</div>
+<!-- 5. Personalized Recommendation Card -->
+<div class="lg:col-span-5 bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex flex-col justify-between gap-space-lg">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-sm text-on-surface-variant">
+<span class="material-symbols-outlined">psychology</span>
+<span class="font-label-md text-label-md">Coach Recommendation</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Focus on Endgame Rook Activity</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">In 4 of your recent Rapid games, passive rook placement cost you a winning advantage after move 35. Activating your rook behind passed pawns will immediately boost your conversion rate.</p>
+</div>
+<div class="flex items-center justify-between pt-space-sm">
+<button class="inline-flex items-center gap-space-sm bg-surface-container-high hover:bg-surface-bright text-on-surface border border-outline-variant px-space-md py-2 rounded-lg font-label-md text-label-md transition-colors duration-150" type="button">
+<span>Review 4 Games</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    // Interactive Chart Toggle (Rating vs Accuracy)
+    const toggleRating = document.getElementById('toggle-rating');
+    const toggleAccuracy = document.getElementById('toggle-accuracy');
+    const chartSubtitle = document.getElementById('chart-subtitle');
+    const chartLine = document.getElementById('chart-line');
+    const chartArea = document.getElementById('chart-area');
+    const chartDot = document.getElementById('chart-dot');
+    const yLabels = [
+      document.getElementById('y-label-0'),
+      document.getElementById('y-label-1'),
+      document.getElementById('y-label-2'),
+      document.getElementById('y-label-3')
+    ];
+
+    const ratingData = {
+      subtitle: '30-day Rapid rating progression',
+      labels: ['1440', '1460', '1480', '1500'],
+      line: 'M48,145 L129,138 L210,142 L292,118 L373,124 L454,96 L536,102 L617,74 L698,68 L780,44',
+      area: 'M48,145 L129,138 L210,142 L292,118 L373,124 L454,96 L536,102 L617,74 L698,68 L780,44 L780,170 L48,170 Z',
+      dotY: 44
+    };
+
+    const accuracyData = {
+      subtitle: '30-day average move accuracy',
+      labels: ['70%', '75%', '80%', '85%'],
+      line: 'M48,132 L129,120 L210,126 L292,104 L373,98 L454,110 L536,88 L617,82 L698,78 L780,66',
+      area: 'M48,132 L129,120 L210,126 L292,104 L373,98 L454,110 L536,88 L617,82 L698,78 L780,66 L780,170 L48,170 Z',
+      dotY: 66
+    };
+
+    function setChartMode(mode) {
+      const data = mode === 'rating' ? ratingData : accuracyData;
+      chartSubtitle.textContent = data.subtitle;
+      chartLine.setAttribute('d', data.line);
+      chartArea.setAttribute('d', data.area);
+      chartDot.setAttribute('cy', data.dotY);
+      data.labels.forEach((lbl, i) => { yLabels[i].textContent = lbl; });
+
+      if (mode === 'rating') {
+        toggleRating.className = 'px-space-md py-1 rounded-md font-label-md text-label-md bg-surface-container-high text-on-surface transition-colors duration-150';
+        toggleAccuracy.className = 'px-space-md py-1 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150';
+      } else {
+        toggleAccuracy.className = 'px-space-md py-1 rounded-md font-label-md text-label-md bg-surface-container-high text-on-surface transition-colors duration-150';
+        toggleRating.className = 'px-space-md py-1 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150';
+      }
+    }
+
+    toggleRating.addEventListener('click', () => setChartMode('rating'));
+    toggleAccuracy.addEventListener('click', () => setChartMode('accuracy'));
+
+    // Sync Button Micro-interaction
+    const syncBtn = document.getElementById('sync-btn');
+    const syncText = document.getElementById('sync-text');
+    const syncIcon = document.getElementById('sync-icon');
+
+    syncBtn.addEventListener('click', () => {
+      syncIcon.classList.add('animate-spin');
+      syncText.textContent = 'Syncing...';
+      setTimeout(() => {
+        syncIcon.classList.remove('animate-spin');
+        syncText.textContent = 'Synced';
+        setTimeout(() => {
+          syncText.textContent = 'Sync Recent Games';
+        }, 1800);
+      }, 900);
+    });
+  </script>
+</body></html>

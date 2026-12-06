@@ -1,0 +1,789 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title>Chessway — AI Coach</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#e5e1e4",
+            "surface-bright": "#39393b",
+            "inverse-surface": "#e5e1e4",
+            "tertiary-fixed-dim": "#adc6ff",
+            "secondary-fixed": "#dce3f0",
+            "surface-tint": "#c6c6c8",
+            "on-tertiary-container": "#0060ce",
+            "on-tertiary-fixed": "#001a42",
+            "inverse-primary": "#5d5e60",
+            "outline-variant": "#44474a",
+            "primary-fixed": "#e2e2e4",
+            "on-primary": "#2f3132",
+            "tertiary-container": "#d8e2ff",
+            "primary-container": "#e2e2e4",
+            "surface-container-low": "#1b1b1d",
+            "tertiary": "#ffffff",
+            "surface-dim": "#131315",
+            "surface-container-high": "#2a2a2c",
+            "primary-fixed-dim": "#c6c6c8",
+            "on-tertiary": "#002e6a",
+            "on-background": "#e5e1e4",
+            "secondary": "#c0c7d3",
+            "surface-container-lowest": "#0e0e10",
+            "on-error-container": "#ffdad6",
+            "inverse-on-surface": "#303032",
+            "error-container": "#93000a",
+            "surface": "#131315",
+            "on-secondary-fixed": "#151c25",
+            "secondary-fixed-dim": "#c0c7d3",
+            "on-secondary": "#2a313b",
+            "on-primary-fixed-variant": "#454749",
+            "outline": "#8f9194",
+            "background": "#131315",
+            "surface-variant": "#353437",
+            "on-surface-variant": "#c5c7c9",
+            "on-error": "#690005",
+            "on-secondary-container": "#afb5c2",
+            "secondary-container": "#404752",
+            "tertiary-fixed": "#d8e2ff",
+            "on-primary-container": "#636466",
+            "primary": "#ffffff",
+            "on-primary-fixed": "#1a1c1d",
+            "on-tertiary-fixed-variant": "#004395",
+            "error": "#ffb4ab",
+            "on-secondary-fixed-variant": "#404752",
+            "surface-container": "#201f21",
+            "surface-container-highest": "#353437"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1.25rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "display-lg-mobile": ["Inter"],
+            "display-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "mono-notation": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "mono-notation": ["13px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2a2c;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #44474a;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-surface-bright selection:text-on-surface overflow-hidden">
+<div class="flex h-screen w-full overflow-hidden">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden md:flex flex-col justify-between h-screen w-60 px-space-md py-space-lg docked full-height left-0 rounded-none border-r border-outline-variant bg-surface-container-low shrink-0">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm px-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[18px]">crown</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface leading-none">Chessway</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Analytics</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-label-md text-label-md">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">insights</span>
+<span class="font-label-md text-label-md">Insights</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">sports_esports</span>
+<span class="font-label-md text-label-md">My Games</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span class="font-label-md text-label-md">Analysis</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2 bg-surface-container-high text-on-surface font-semibold rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span class="font-label-md text-label-md">AI Coach</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+<span class="font-label-md text-label-md">Openings</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</nav>
+</div>
+<!-- Subtle Tutor Status Footer -->
+<div class="px-3 py-3 rounded-xl bg-surface-container border border-outline-variant/60">
+<div class="flex items-center gap-2 mb-1">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Study Mode</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Calm, distraction-free review</p>
+</div>
+</aside>
+<!-- Main Shell -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden bg-surface">
+<!-- Desktop TopNavBar -->
+<header class="hidden md:block w-full bg-surface shrink-0">
+<div class="flex justify-between items-center w-full px-space-lg py-space-sm max-w-7xl mx-auto">
+<div class="flex items-center gap-space-md flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-9 pr-4 py-1.5 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-outline transition-colors duration-150" placeholder="Search games, openings, or lessons..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant/70">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chess.com Synced</span>
+</div>
+<button aria-label="Notifications" class="p-2 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-lg transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant hover:border-outline transition-colors duration-150 shrink-0" type="button">
+<img alt="User profile avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHmsqq3DZpMmBun16YrQUUuHkU9OTyks9f8BzF3H0BI4XUi67c1Sy-yE1tFLUFhlfAlsUZGnEIaYKLMiu1baCY0OoR0GkBdZY8_x1KhSd8R5FnHKwFamSbD6YQ0RZjv-jqyFelO90Swc3uJ4enoxc7OEkqeH5gEL6xdPisxHGXRug0QNvlmQFEvHLKgcPtIhEVUIRRp2GLmh2aOurO8aUOMcHZKJM1_wjuKaJcU5U">
+</button>
+</div>
+</div>
+</header>
+<!-- 1. Compact Mobile Top Bar -->
+<header class="md:hidden w-full bg-surface-container-low border-b border-outline-variant/70 shrink-0 z-20">
+<div class="flex items-center justify-between px-4 py-2.5">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[18px]">crown</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">AI Coach</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="Session History" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant/80 text-on-surface-variant hover:text-on-surface transition-colors" id="mobile-history-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span class="font-label-sm text-label-sm">History</span>
+</button>
+<button aria-label="Open Menu" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined text-[22px]">menu</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Mobile Workspace (md:hidden) -->
+<div class="md:hidden flex-1 flex flex-col overflow-hidden bg-surface">
+<!-- Scrollable Mobile Content -->
+<div class="flex-1 overflow-y-auto px-4 pt-3 pb-6 space-y-4" id="mobile-scroll-area">
+<!-- 2. Selected Game & Move Context -->
+<div class="flex items-center justify-between bg-surface-container-low border border-outline-variant/80 rounded-xl px-3.5 py-2.5">
+<div class="min-w-0">
+<p class="font-label-md text-label-md text-on-surface font-medium truncate">
+vs. GM_Kovacs (1510) <span class="text-on-surface-variant mx-1">•</span> <span class="font-mono-notation text-mono-notation text-error">Move 24: 24... Qa5<span class="text-orange-400">?</span></span>
+</p>
+</div>
+</div>
+<!-- 3. Chessboard First + Evaluation Bar + Move Navigation Controls -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-3 space-y-2.5">
+<!-- Full-width Chessboard -->
+<div class="grid grid-cols-8 aspect-square w-full rounded-lg overflow-hidden border border-outline-variant/70 text-[22px] leading-none select-none">
+<!-- Row 8 -->
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♜</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♝</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♜</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♚</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 7 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-lowest flex items-center justify-center ring-1 ring-inset ring-tertiary-fixed-dim/70"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♝</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<!-- Row 6 -->
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♞</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 5 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant ring-2 ring-inset ring-error/70">♛</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-primary ring-2 ring-inset ring-tertiary-fixed-dim">♘</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<!-- Row 4 -->
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 3 -->
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♗</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♕</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<!-- Row 2 -->
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<!-- Row 1 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♖</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♖</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♔</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+</div>
+<!-- Slim Evaluation Bar -->
+<div class="flex items-center gap-2.5 pt-0.5">
+<div class="flex-1 h-2 rounded-full bg-surface-container-lowest border border-outline-variant/60 overflow-hidden flex">
+<div class="h-full bg-primary transition-all duration-300" style="width: 76%;"></div>
+</div>
+<span class="font-mono-notation text-mono-notation text-on-surface text-xs shrink-0">+3.4</span>
+</div>
+<!-- Move Navigation Controls -->
+<div class="flex items-center justify-between gap-1 pt-0.5">
+<button aria-label="First move" class="p-2 rounded-lg bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface active:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">first_page</span>
+</button>
+<button aria-label="Previous move" class="p-2 rounded-lg bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface active:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<div class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/50 font-mono-notation text-mono-notation text-on-surface text-xs">
+24 / 42
+</div>
+<button aria-label="Next move" class="p-2 rounded-lg bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface active:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<button aria-label="Last move" class="p-2 rounded-lg bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface active:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">last_page</span>
+</button>
+<button aria-label="Flip board" class="p-2 rounded-lg bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface active:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">swap_vert</span>
+</button>
+</div>
+</div>
+<!-- 4. Compact Stockfish Evaluation -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-3.5 space-y-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-high font-mono-notation text-mono-notation text-on-surface font-semibold">+3.4</span>
+<span class="font-label-md text-label-md text-on-surface">White is winning</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Stockfish 16</span>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1 border-t border-outline-variant/50">
+<div class="bg-surface-container rounded-lg px-2.5 py-2 border border-outline-variant/50">
+<div class="font-label-sm text-label-sm text-on-surface-variant">Best move</div>
+<div class="font-mono-notation text-mono-notation text-on-surface mt-0.5">24... Rfd8</div>
+</div>
+<div class="bg-surface-container rounded-lg px-2.5 py-2 border border-outline-variant/50">
+<div class="font-label-sm text-label-sm text-on-surface-variant">Tactical line</div>
+<div class="font-mono-notation text-mono-notation text-tertiary-fixed-dim mt-0.5">25. Nd5<span class="text-primary">!</span></div>
+</div>
+</div>
+</div>
+<!-- 5. AI Coach Explanation -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 space-y-3.5" id="mobile-chat-messages">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Coach</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">• Just now</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface leading-snug">
+Why <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-error-container/40 text-error">24... Qa5<span class="text-orange-400">?</span></span> loses material
+</h2>
+<div class="space-y-3 font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<p>
+It’s completely natural to want to activate your queen on the queenside here, especially when White’s pawn on a2 looks like a target. However, stepping onto <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">a5</span> leaves your dark-squared bishop on <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">e7</span> undefended and walks into a sharp tactical shot.
+</p>
+<p>
+White can immediately play <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-tertiary-container/20 text-tertiary-fixed-dim">25. Nd5<span class="text-primary">!</span></span>, attacking your queen on <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">a5</span> and threatening a fork on <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">c7</span> at the same time.
+</p>
+<p>
+Instead, <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">24... Rfd8</span> keeps everything protected, contests the open d-file, and prepares your queenside play safely.
+</p>
+</div>
+<!-- Key Takeaway Callout -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-3.5 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px] mt-0.5 shrink-0">lightbulb</span>
+<p class="font-body-md text-body-md text-on-surface">
+<span class="font-semibold">Key Takeaway:</span> Centralize your rooks with <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">Rfd8</span> before moving your queen to the queenside.
+</p>
+</div>
+</div>
+</div>
+<!-- 6. Conversation & Follow-ups Anchored at Bottom -->
+<div class="px-4 py-2.5 border-t border-outline-variant/70 bg-surface-container-low shrink-0 space-y-2">
+<div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+<button class="mobile-follow-up-chip shrink-0 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button">
+What was the threat after 25. Nd5?
+</button>
+<button class="mobile-follow-up-chip shrink-0 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button">
+How should I plan here?
+</button>
+</div>
+<form class="flex items-center gap-2 bg-surface-container border border-outline-variant rounded-xl p-1 focus-within:border-outline transition-colors" id="mobile-chat-form">
+<input class="flex-1 bg-transparent border-0 px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none" id="mobile-chat-input" placeholder="Ask your coach..." type="text">
+<button class="px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-fixed transition-colors flex items-center gap-1 shrink-0" type="submit">
+<span>Ask</span>
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+</button>
+</form>
+</div>
+</div>
+<!-- Desktop Workspace Content (hidden on mobile, shown on md+) -->
+<main class="hidden md:block flex-1 overflow-hidden w-full max-w-7xl mx-auto px-space-lg pb-space-lg pt-space-sm">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter h-full">
+<!-- Left Column: Compact & Clean Context + Recent Sessions -->
+<section class="lg:col-span-4 xl:col-span-3 flex flex-col gap-space-md h-full overflow-y-auto pr-1">
+<!-- Selected Game Context Card -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-sm shrink-0">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Selected Game</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high font-mono-notation text-mono-notation text-on-surface-variant">Move 24</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">vs. GM_Kovacs (1510)</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Sicilian Najdorf • Rapid 10+0</p>
+</div>
+<!-- Clean Mini Chessboard Preview -->
+<div class="mt-1 p-2 rounded-lg bg-surface-container border border-outline-variant/60">
+<div class="grid grid-cols-8 aspect-square w-full rounded overflow-hidden border border-outline-variant/50 text-[11px] leading-none select-none">
+<!-- Row 8 -->
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♜</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♝</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♜</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♚</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 7 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♝</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<!-- Row 6 -->
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♞</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 5 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant ring-1 ring-inset ring-error/60">♛</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<!-- Row 4 -->
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 3 -->
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♘</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♗</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♕</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<!-- Row 2 -->
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<!-- Row 1 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♖</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♖</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♔</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+</div>
+<div class="flex items-center justify-between mt-2 px-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Position after 24... Qa5<span class="text-orange-400">?</span></span>
+<a class="font-label-sm text-label-sm text-on-surface hover:underline" href="#">Open board</a>
+</div>
+</div>
+</div>
+<!-- Recent Sessions -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Recent Sessions</span>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">+ New</button>
+</div>
+<div class="flex flex-col gap-1" id="recent-sessions-list">
+<button class="session-item w-full text-left px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface transition-colors duration-150" type="button">
+<div class="font-label-md text-label-md font-medium truncate">Sicilian Najdorf Move 24</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">vs. GM_Kovacs • Today</div>
+</button>
+<button class="session-item w-full text-left px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+<div class="font-label-md text-label-md font-medium truncate">Endgame Rook Positioning</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Lucena &amp; 7th rank • Yesterday</div>
+</button>
+<button class="session-item w-full text-left px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+<div class="font-label-md text-label-md font-medium truncate">e5 Break Timing</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Middlegame plans • May 12</div>
+</button>
+</div>
+</div>
+</section>
+<!-- Main Conversation Area: Spacious, Readable -->
+<section class="lg:col-span-8 xl:col-span-9 flex flex-col h-full bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+<!-- Conversation Header -->
+<div class="px-space-lg py-space-md border-b border-outline-variant/60 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">AI Coach</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Personal game review • Sicilian Najdorf, Move 24</p>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-150" type="button">
+                Export Notes
+              </button>
+</div>
+<!-- Scrollable Messages Area -->
+<div class="flex-1 overflow-y-auto px-space-lg py-space-lg space-y-space-lg" id="chat-messages">
+<!-- Tutor Message -->
+<div class="max-w-3xl space-y-space-md">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Coach</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">• Just now</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Why <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-error-container/40 text-error">24... Qa5<span class="text-orange-400">?</span></span> loses material</h2>
+<!-- Explanation + Embedded Board Side-by-Side -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-lg items-start">
+<div class="md:col-span-7 space-y-space-md font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<p>
+                      It’s completely natural to want to activate your queen on the queenside here, especially when White’s pawn on a2 looks like a target. However, stepping onto <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">a5</span> leaves your dark-squared bishop on <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">e7</span> undefended and walks into a sharp tactical shot.
+                    </p>
+<p>
+                      White can immediately play <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-tertiary-container/20 text-tertiary-fixed-dim">25. Nd5<span class="text-primary">!</span></span>, attacking your queen on <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">a5</span> and threatening a fork on <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">c7</span> at the same time. Because your queen has to move, White wins the exchange or forces a decisive concession.
+                    </p>
+<p>
+                      Instead, <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">24... Rfd8</span> keeps everything protected, contests the open d-file, and prepares your queenside play safely.
+                    </p>
+</div>
+<!-- Small Embedded Chessboard Preview -->
+<div class="md:col-span-5 bg-surface-container border border-outline-variant rounded-xl p-3">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-on-surface">Tactical Idea: <span class="font-mono-notation text-mono-notation text-tertiary-fixed-dim">25. Nd5<span class="text-primary">!</span></span></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">+3.4</span>
+</div>
+<div class="grid grid-cols-8 aspect-square w-full rounded overflow-hidden border border-outline-variant/50 text-[12px] leading-none select-none">
+<!-- Row 8 -->
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♜</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♝</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♜</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♚</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 7 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-lowest flex items-center justify-center ring-1 ring-inset ring-tertiary-fixed-dim/70"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♝</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♟</div>
+<!-- Row 6 -->
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface-variant">♞</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 5 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant ring-1 ring-inset ring-error/60">♛</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-primary ring-2 ring-inset ring-tertiary-fixed-dim">♘</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface-variant">♟</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<!-- Row 4 -->
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<!-- Row 3 -->
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♗</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♕</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<!-- Row 2 -->
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♙</div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♙</div>
+<!-- Row 1 -->
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♖</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center text-on-surface">♖</div>
+<div class="bg-surface-container-lowest flex items-center justify-center"></div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+<div class="bg-surface-container-lowest flex items-center justify-center text-on-surface">♔</div>
+<div class="bg-surface-container-high flex items-center justify-center"></div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+                      Knight leaps to d5, forking the queen on a5 and the c7 square.
+                    </p>
+</div>
+</div>
+<!-- Key Takeaway Box -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-space-md flex items-start gap-3">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px] mt-0.5 shrink-0">lightbulb</span>
+<p class="font-body-md text-body-md text-on-surface">
+<span class="font-semibold">Key Takeaway:</span> Centralize your rooks with <span class="font-mono-notation text-mono-notation px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">Rfd8</span> before moving your queen to the queenside.
+                  </p>
+</div>
+</div>
+</div>
+<!-- Bottom Input & Suggested Follow-ups -->
+<div class="px-space-lg py-space-md border-t border-outline-variant/60 bg-surface-container-low shrink-0 space-y-space-sm">
+<!-- Suggested Follow-up Chips -->
+<div class="flex flex-wrap gap-2">
+<button class="follow-up-chip px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+                  What was the tactical threat after 25. Nd5?
+                </button>
+<button class="follow-up-chip px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+                  How should I plan in this structure?
+                </button>
+</div>
+<!-- Uncluttered Message Input -->
+<form class="flex items-center gap-2 bg-surface-container border border-outline-variant rounded-xl p-1.5 focus-within:border-outline transition-colors duration-150" id="chat-form">
+<input class="flex-1 bg-transparent border-0 px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none" id="chat-input" placeholder="Ask your coach about this position..." type="text">
+<button class="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-fixed transition-colors duration-150 flex items-center gap-1.5 shrink-0" type="submit">
+<span>Ask</span>
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+</button>
+</form>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+<script>
+    const sessionItems = document.querySelectorAll('.session-item');
+    sessionItems.forEach(item => {
+      item.addEventListener('click', () => {
+        sessionItems.forEach(el => {
+          el.classList.remove('bg-surface-container-high', 'text-on-surface');
+          el.classList.add('text-on-surface-variant');
+        });
+        item.classList.add('bg-surface-container-high', 'text-on-surface');
+        item.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Desktop chat
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatMessages = document.getElementById('chat-messages');
+    const followUpChips = document.querySelectorAll('.follow-up-chip');
+
+    function appendMessage(container, sender, text) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'max-w-3xl space-y-1.5 pt-2';
+      wrapper.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="font-label-md text-label-md text-on-surface font-semibold">${sender}</span>
+          <span class="font-label-sm text-label-sm text-on-surface-variant">• Just now</span>
+        </div>
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">${text}</p>
+      `;
+      container.appendChild(wrapper);
+    }
+
+    if (followUpChips) {
+      followUpChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          chatInput.value = chip.textContent.trim();
+          chatInput.focus();
+        });
+      });
+    }
+
+    if (chatForm) {
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const value = chatInput.value.trim();
+        if (!value) return;
+        appendMessage(chatMessages, 'You', value);
+        chatInput.value = '';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        setTimeout(() => {
+          appendMessage(chatMessages, 'Coach', 'Good question. Focus on keeping your pieces coordinated on the d-file first—once your rooks are connected, your queenside expansion becomes much safer.');
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        }, 450);
+      });
+    }
+
+    // Mobile chat
+    const mobileChatForm = document.getElementById('mobile-chat-form');
+    const mobileChatInput = document.getElementById('mobile-chat-input');
+    const mobileChatMessages = document.getElementById('mobile-chat-messages');
+    const mobileScrollArea = document.getElementById('mobile-scroll-area');
+    const mobileFollowUpChips = document.querySelectorAll('.mobile-follow-up-chip');
+
+    mobileFollowUpChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        mobileChatInput.value = chip.textContent.trim();
+        mobileChatInput.focus();
+      });
+    });
+
+    if (mobileChatForm) {
+      mobileChatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const value = mobileChatInput.value.trim();
+        if (!value) return;
+        appendMessage(mobileChatMessages, 'You', value);
+        mobileChatInput.value = '';
+        mobileScrollArea.scrollTop = mobileScrollArea.scrollHeight;
+        setTimeout(() => {
+          appendMessage(mobileChatMessages, 'Coach', 'Good question. Focus on keeping your pieces coordinated on the d-file first—once your rooks are connected, your queenside expansion becomes much safer.');
+          mobileScrollArea.scrollTop = mobileScrollArea.scrollHeight;
+        }, 450);
+      });
+    }
+  </script>
+
+
+</body></html>

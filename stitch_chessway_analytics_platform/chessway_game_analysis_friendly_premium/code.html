@@ -1,0 +1,526 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Chessway — Game Analysis</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#e5e1e4",
+            "surface-bright": "#39393b",
+            "inverse-surface": "#e5e1e4",
+            "tertiary-fixed-dim": "#adc6ff",
+            "secondary-fixed": "#dce3f0",
+            "surface-tint": "#c6c6c8",
+            "on-tertiary-container": "#0060ce",
+            "on-tertiary-fixed": "#001a42",
+            "inverse-primary": "#5d5e60",
+            "outline-variant": "#44474a",
+            "primary-fixed": "#e2e2e4",
+            "on-primary": "#2f3132",
+            "tertiary-container": "#d8e2ff",
+            "primary-container": "#e2e2e4",
+            "surface-container-low": "#1b1b1d",
+            "tertiary": "#ffffff",
+            "surface-dim": "#131315",
+            "surface-container-high": "#2a2a2c",
+            "primary-fixed-dim": "#c6c6c8",
+            "on-tertiary": "#002e6a",
+            "on-background": "#e5e1e4",
+            "secondary": "#c0c7d3",
+            "surface-container-lowest": "#0e0e10",
+            "on-error-container": "#ffdad6",
+            "inverse-on-surface": "#303032",
+            "error-container": "#93000a",
+            "surface": "#131315",
+            "on-secondary-fixed": "#151c25",
+            "secondary-fixed-dim": "#c0c7d3",
+            "on-secondary": "#2a313b",
+            "on-primary-fixed-variant": "#454749",
+            "outline": "#8f9194",
+            "background": "#131315",
+            "surface-variant": "#353437",
+            "on-surface-variant": "#c5c7c9",
+            "on-error": "#690005",
+            "on-secondary-container": "#afb5c2",
+            "secondary-container": "#404752",
+            "tertiary-fixed": "#d8e2ff",
+            "on-primary-container": "#636466",
+            "primary": "#ffffff",
+            "on-primary-fixed": "#1a1c1d",
+            "on-tertiary-fixed-variant": "#004395",
+            "error": "#ffb4ab",
+            "on-secondary-fixed-variant": "#404752",
+            "surface-container": "#201f21",
+            "surface-container-highest": "#353437"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1.25rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "display-lg-mobile": ["Inter"],
+            "display-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "mono-notation": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "mono-notation": ["13px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      user-select: none;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C2C32;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #44474a;
+    }
+    .chess-piece {
+      user-select: none;
+      line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-surface-container-highest selection:text-on-surface overflow-x-hidden">
+<div class="flex min-h-screen w-full">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-60 px-space-md py-space-lg border-r border-outline-variant dark:border-outline-variant bg-surface-container-low dark:bg-surface-container-low sticky top-0 shrink-0 rounded-none">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">chess</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface leading-tight">Chessway</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Analytics</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">insights</span>
+<span>Insights</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">sports_esports</span>
+<span>My Games</span>
+</a>
+<!-- Active Tab: Analysis -->
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2 font-label-md text-label-md text-on-surface dark:text-on-surface font-semibold bg-surface-container-high rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span>Analysis</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+<span>AI Coach</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+<span>Openings</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Subtle Footer Info -->
+<div class="px-3 py-2 rounded-lg bg-surface-container border border-outline-variant">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Stockfish 16.1</span>
+<span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Depth 24 • Cloud</p>
+</div>
+</aside>
+<!-- Main Content Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="w-full border-b border-outline-variant dark:border-outline-variant bg-surface dark:bg-surface sticky top-0 z-20">
+<div class="flex justify-between items-center w-full px-space-lg py-space-sm max-w-7xl mx-auto gap-4">
+<!-- Left: Mobile Brand + Search Bar -->
+<div class="flex items-center gap-4 flex-1 max-w-md">
+<div class="flex lg:hidden items-center gap-2 shrink-0">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface">Chessway</span>
+</div>
+<div class="relative w-full">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-9 pr-3 py-1.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-outline transition-colors duration-150" placeholder="Search games, openings, or players..." type="text">
+</div>
+</div>
+<!-- Right: Sync Status, Notifications, Profile -->
+<div class="flex items-center gap-3 shrink-0">
+<div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chess.com Synced</span>
+</div>
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button class="flex items-center rounded-full focus:outline-none" type="button">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Minimalist editorial portrait of a focused young chess player in a dimly lit modern study room, wearing a dark charcoal crewneck sweater. Soft directional studio lighting highlights their calm expression against a deep matte graphite background, matching a sleek monochromatic dark-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2ezuFhg4IoRY5wZvmJsfUBImpLsTHxqWwLqmhorz4gLkM_GJXzoE-OBBPzCNM9ZOblqaRbFmg53dxIQzMnXzEC9esX30Bf7k1gd6S_TwfOPYvg943fiZeGCfCWpKVGBNuJUu7BLwvSaLCosF6cfbynNclwQP1h3cZQyRUA28A-K5rHKM4715N2qISUozFn6wBmYK_r92b44RfSxa6iPEaDCtQORyRYoVZzlF0ysU">
+</button>
+</div>
+</div>
+</header>
+<!-- Workspace Canvas -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-space-lg py-space-lg">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left / Center Anchor: Chessboard & Controls (7 columns on desktop) -->
+<section class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Top Player Bar (Black) -->
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center font-label-sm text-label-sm text-on-surface">
+                  GK
+                </div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">GM_Kovacs</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant">1510</span>
+</div>
+</div>
+<div class="px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant font-mono-notation text-mono-notation text-on-surface">
+                06:42
+              </div>
+</div>
+<!-- Board + Vertical Evaluation Bar -->
+<div class="flex items-stretch gap-3">
+<!-- Vertical Evaluation Bar -->
+<div class="w-7 rounded-lg bg-surface-container-high border border-outline-variant overflow-hidden flex flex-col justify-between relative shrink-0" title="Evaluation: +1.45">
+<!-- Black Advantage Portion -->
+<div class="w-full bg-surface-container-lowest transition-all duration-300" id="eval-bar-black" style="height: 36%;"></div>
+<!-- White Advantage Portion -->
+<div class="w-full bg-primary transition-all duration-300 flex-1" id="eval-bar-white"></div>
+<span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 font-mono-notation text-[10px] font-semibold text-on-primary" id="eval-bar-label">
+                  +1.4
+                </span>
+</div>
+<!-- Interactive 8x8 Chessboard -->
+<div class="flex-1 aspect-square max-w-[600px] rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low select-none">
+<div class="grid grid-cols-8 grid-rows-8 w-full h-full" id="chessboard"><div class="relative flex items-center justify-center bg-[#303034]"><span class="absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">8</span><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♜</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♜</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♚</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">7</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♟</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♛</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♞</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♟</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♟</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♟</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">6</span><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♟</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♟</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♝</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♞</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">5</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-on-surface-variant">♟</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">4</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♙</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♙</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♙</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">3</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♘</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♗</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">2</span><span class="chess-piece text-3xl sm:text-4xl text-primary">♙</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♙</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♕</span></div><div class="relative flex items-center justify-center bg-[#303034]"></div><div class="relative flex items-center justify-center bg-[#1d1d20]"></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♙</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="chess-piece text-3xl sm:text-4xl text-primary">♙</span></div><div class="relative flex items-center justify-center bg-surface-container-highest"><span class="absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">1</span><span class="absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">a</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">b</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">c</span></div><div class="relative flex items-center justify-center bg-surface-container-highest"><span class="absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">d</span><span class="chess-piece text-3xl sm:text-4xl text-primary">♖</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">e</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">f</span><span class="chess-piece text-3xl sm:text-4xl text-primary">♖</span></div><div class="relative flex items-center justify-center bg-[#1d1d20]"><span class="absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">g</span><span class="chess-piece text-3xl sm:text-4xl text-primary">♔</span></div><div class="relative flex items-center justify-center bg-[#303034]"><span class="absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70">h</span></div></div>
+</div>
+</div>
+<!-- Bottom Player Bar (White) -->
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm font-semibold">
+                  AC
+                </div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">alex_chess94</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant">1482</span>
+</div>
+</div>
+<div class="px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant font-mono-notation text-mono-notation text-on-surface">
+                07:15
+              </div>
+</div>
+<!-- Move Navigation Bar -->
+<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant">
+<div class="flex items-center gap-1">
+<button aria-label="First move" class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-mono-notation text-mono-notation" id="btn-first" type="button">
+                  |&lt;
+                </button>
+<button aria-label="Previous move" class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-mono-notation text-mono-notation" id="btn-prev" type="button">
+                  &lt;
+                </button>
+</div>
+<span class="font-label-md text-label-md text-on-surface" id="move-counter">
+                Move 18 / 42
+              </span>
+<div class="flex items-center gap-1">
+<button aria-label="Next move" class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-mono-notation text-mono-notation" id="btn-next" type="button">
+                  &gt;
+                </button>
+<button aria-label="Last move" class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-mono-notation text-mono-notation" id="btn-last" type="button">
+                  &gt;|
+                </button>
+<div class="w-px h-4 bg-outline-variant mx-1"></div>
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" id="btn-flip" type="button">
+<span class="material-symbols-outlined text-[18px]">swap_vert</span>
+<span class="hidden sm:inline">Flip Board</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Right Panel: Calm, Uncluttered, Progressive Disclosure (5 columns on desktop) -->
+<aside class="lg:col-span-5 flex flex-col gap-space-md">
+<!-- Compact Stockfish Summary Card -->
+<div class="p-space-lg rounded-xl bg-surface-container-low border border-outline-variant flex flex-col gap-3">
+<div class="flex items-start justify-between gap-4">
+<div class="flex flex-col gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface" id="eval-headline">+1.45 • White is better</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant">Best: 18. Rad1</span>
+</div>
+<button class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant font-label-sm text-label-sm text-on-surface hover:border-outline transition-colors duration-150 shrink-0" id="toggle-lines" type="button">
+<span>Show engine lines</span>
+<span class="material-symbols-outlined text-[16px] transition-transform duration-150" id="toggle-lines-icon">expand_more</span>
+</button>
+</div>
+<!-- Expandable Engine Lines -->
+<div class="hidden pt-3 border-t border-outline-variant flex-col gap-2" id="engine-lines">
+<div class="flex items-center justify-between gap-2 font-mono-notation text-mono-notation">
+<span class="text-on-surface font-semibold">+1.45</span>
+<span class="text-on-surface-variant truncate">18. Rad1 Qe7 19. Nd5 Nxd5 20. cxd5</span>
+</div>
+<div class="flex items-center justify-between gap-2 font-mono-notation text-mono-notation">
+<span class="text-on-surface-variant font-semibold">+0.92</span>
+<span class="text-on-surface-variant truncate">18. Rfe1 Qc7 19. Rac1 Rfe8 20. b4</span>
+</div>
+<div class="flex items-center justify-between gap-2 font-mono-notation text-mono-notation">
+<span class="text-on-surface-variant font-semibold">+0.78</span>
+<span class="text-on-surface-variant truncate">18. a3 Rac8 19. Rac1 Rfd8 20. Rfd1</span>
+</div>
+</div>
+</div>
+<!-- Evaluation Graph -->
+<div class="p-space-lg rounded-xl bg-surface-container-low border border-outline-variant flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">Evaluation Graph</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">42 moves</span>
+</div>
+<div class="w-full h-24 rounded-lg bg-surface-container border border-outline-variant overflow-hidden relative">
+<svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 420 96">
+<!-- Center equality line -->
+<line stroke="#44474a" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="420" y1="48" y2="48"></line>
+<!-- Advantage area -->
+<path d="M0,48 L20,46 L40,49 L60,44 L80,45 L100,40 L120,42 L140,36 L160,38 L180,26 L200,32 L220,30 L240,22 L260,28 L280,20 L300,24 L320,18 L340,22 L360,14 L380,12 L400,10 L420,8 L420,48 L0,48 Z" fill="rgba(229, 225, 228, 0.14)"></path>
+<!-- Evaluation line -->
+<path d="M0,48 L20,46 L40,49 L60,44 L80,45 L100,40 L120,42 L140,36 L160,38 L180,26 L200,32 L220,30 L240,22 L260,28 L280,20 L300,24 L320,18 L340,22 L360,14 L380,12 L400,10 L420,8" fill="none" stroke="#e5e1e4" stroke-width="2"></path>
+<!-- Current Move 18 Marker -->
+<line stroke="#c5c7c9" stroke-dasharray="2 2" stroke-width="1" x1="180" x2="180" y1="0" y2="96"></line>
+<circle cx="180" cy="26" fill="#ffffff" r="4"></circle>
+</svg>
+</div>
+</div>
+<!-- Move List -->
+<div class="p-space-lg rounded-xl bg-surface-container-low border border-outline-variant flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">Move List</span>
+<div class="flex items-center gap-3 font-label-sm text-label-sm"><span class="font-mono-notation text-[#22C55E]" title="Brilliant">!!</span><span class="font-mono-notation text-on-surface" title="Good">!</span><span class="font-mono-notation text-[#60A5FA]" title="Interesting">!?</span><span class="font-mono-notation text-[#F59E0B]" title="Dubious">?!</span><span class="font-mono-notation text-[#FB923C]" title="Mistake">?</span><span class="font-mono-notation text-[#EF4444]" title="Blunder">??</span></div>
+</div>
+<div class="max-h-64 overflow-y-auto pr-1 flex flex-col divide-y divide-outline-variant/40" id="move-list"><div class="grid grid-cols-12 items-center py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer hover:bg-surface-container"><span class="col-span-2 font-mono-notation text-mono-notation text-on-surface-variant">14.</span><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Nc3<span class="text-on-surface font-semibold">!</span></div><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Be6</div></div><div class="grid grid-cols-12 items-center py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer hover:bg-surface-container"><span class="col-span-2 font-mono-notation text-mono-notation text-on-surface-variant">15.</span><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Be3</div><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">a6<span class="text-[#F59E0B] font-semibold">?!</span></div></div><div class="grid grid-cols-12 items-center py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer hover:bg-surface-container"><span class="col-span-2 font-mono-notation text-mono-notation text-on-surface-variant">16.</span><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Qd2<span class="text-on-surface font-semibold">!</span></div><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Nbd7</div></div><div class="grid grid-cols-12 items-center py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer hover:bg-surface-container"><span class="col-span-2 font-mono-notation text-mono-notation text-on-surface-variant">17.</span><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">f4</div><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">exf4<span class="text-[#FB923C] font-semibold">?</span></div></div><div class="grid grid-cols-12 items-center py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer bg-surface-container-high"><span class="col-span-2 font-mono-notation text-mono-notation text-on-surface-variant">18.</span><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Rad1<span class="text-on-surface font-semibold">!</span></div><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Qe7</div></div><div class="grid grid-cols-12 items-center py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer hover:bg-surface-container"><span class="col-span-2 font-mono-notation text-mono-notation text-on-surface-variant">19.</span><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Nd5<span class="text-on-surface font-semibold">!</span></div><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Nxd5</div></div><div class="grid grid-cols-12 items-center py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer hover:bg-surface-container"><span class="col-span-2 font-mono-notation text-mono-notation text-on-surface-variant">20.</span><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">cxd5</div><div class="col-span-5 font-mono-notation text-mono-notation text-on-surface">Bf7<span class="text-[#F59E0B] font-semibold">?!</span></div></div></div>
+</div>
+<!-- Primary Action Button -->
+<button class="w-full py-3 px-4 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors duration-150" id="ask-coach-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span id="ask-coach-label">Ask AI Coach about Move 18</span>
+</button>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<script>
+    // Clean, interactive move & board state
+    const moves = [
+      { num: 14, white: "14. Nc3", wClass: "best", black: "14... Be6", bClass: "normal", eval: "+0.42" },
+      { num: 15, white: "15. Be3", wClass: "normal", black: "15... a6", bClass: "inaccuracy", eval: "+0.85" },
+      { num: 16, white: "16. Qd2", wClass: "best", black: "16... Nbd7", bClass: "normal", eval: "+0.90" },
+      { num: 17, white: "17. f4", wClass: "normal", black: "17... exf4", bClass: "mistake", eval: "+1.62" },
+      { num: 18, white: "18. Rad1", wClass: "best", black: "18... Qe7", bClass: "normal", eval: "+1.45" },
+      { num: 19, white: "19. Nd5", wClass: "best", black: "19... Nxd5", bClass: "normal", eval: "+1.50" },
+      { num: 20, white: "20. cxd5", wClass: "normal", black: "20... Bf7", bClass: "inaccuracy", eval: "+1.95" }
+    ];
+
+    let currentMove = 18;
+    let isFlipped = false;
+
+    // Starting position around Move 18
+    const boardState = [
+      ["r", "", "", "", "", "r", "k", ""],
+      ["", "p", "q", "n", "", "p", "p", "p"],
+      ["p", "", "", "p", "b", "n", "", ""],
+      ["", "", "p", "", "", "", "", ""],
+      ["", "", "P", "", "P", "P", "", ""],
+      ["", "", "N", "", "B", "", "", ""],
+      ["P", "P", "", "Q", "", "", "P", "P"],
+      ["", "", "", "R", "", "R", "K", ""]
+    ];
+
+    const pieceSymbols = {
+      "K": "♔", "Q": "♕", "R": "♖", "B": "♗", "N": "♘", "P": "♙",
+      "k": "♚", "q": "♛", "r": "♜", "b": "♝", "n": "♞", "p": "♟"
+    };
+
+    function renderBoard() {
+      const boardEl = document.getElementById("chessboard");
+      boardEl.innerHTML = "";
+      const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const rowIdx = isFlipped ? 7 - r : r;
+          const colIdx = isFlipped ? 7 - c : c;
+          const isLight = (rowIdx + colIdx) % 2 === 0;
+          const piece = boardState[rowIdx][colIdx];
+
+          // Highlight last move squares (d1 and a1 for 18. Rad1)
+          const isHighlight = (rowIdx === 7 && (colIdx === 3 || colIdx === 0));
+
+          const square = document.createElement("div");
+          square.className = `relative flex items-center justify-center ${
+            isHighlight
+              ? "bg-surface-container-highest"
+              : isLight
+                ? "bg-[#303034]"
+                : "bg-[#1d1d20]"
+          }`;
+
+          // Rank coordinate on left edge
+          if (c === 0) {
+            const rankLabel = document.createElement("span");
+            rankLabel.className = "absolute top-1 left-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70";
+            rankLabel.textContent = 8 - rowIdx;
+            square.appendChild(rankLabel);
+          }
+
+          // File coordinate on bottom edge
+          if (r === 7) {
+            const fileLabel = document.createElement("span");
+            fileLabel.className = "absolute bottom-0.5 right-1.5 font-mono-notation text-[10px] text-on-surface-variant opacity-70";
+            fileLabel.textContent = files[colIdx];
+            square.appendChild(fileLabel);
+          }
+
+          if (piece) {
+            const pieceEl = document.createElement("span");
+            const isWhite = piece === piece.toUpperCase();
+            pieceEl.className = `chess-piece text-3xl sm:text-4xl ${isWhite ? "text-primary" : "text-on-surface-variant"}`;
+            pieceEl.textContent = pieceSymbols[piece];
+            square.appendChild(pieceEl);
+          }
+
+          boardEl.appendChild(square);
+        }
+      }
+    }
+
+    function getBadgeClass(cls) {
+      if (cls === "best") return "bg-[#22C55E]/15 text-[#22C55E]";
+      if (cls === "inaccuracy") return "bg-[#F59E0B]/15 text-[#F59E0B]";
+      if (cls === "mistake") return "bg-[#EF4444]/15 text-[#EF4444]";
+      return "text-on-surface";
+    }
+
+    function renderMoveList() {
+      const listEl = document.getElementById("move-list");
+      listEl.innerHTML = "";
+
+      moves.forEach((m) => {
+        const row = document.createElement("div");
+        const isActive = m.num === currentMove;
+        row.className = `grid grid-cols-12 items-center py-2 px-2 rounded-lg transition-colors duration-150 cursor-pointer ${
+          isActive ? "bg-surface-container-high" : "hover:bg-surface-container"
+        }`;
+        row.onclick = () => selectMove(m.num, m.eval);
+
+        row.innerHTML = `
+          <span class="col-span-2 font-mono-notation text-mono-notation text-on-surface-variant">${m.num}.</span>
+          <div class="col-span-5">
+            <span class="inline-block px-2 py-0.5 rounded font-mono-notation text-mono-notation ${getBadgeClass(m.wClass)}">${m.white.split(" ")[1]}</span>
+          </div>
+          <div class="col-span-5">
+            <span class="inline-block px-2 py-0.5 rounded font-mono-notation text-mono-notation ${getBadgeClass(m.bClass)}">${m.black.split(" ")[1]}</span>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function selectMove(moveNum, evalStr) {
+      currentMove = Math.max(1, Math.min(42, moveNum));
+      document.getElementById("move-counter").textContent = `Move ${currentMove} / 42`;
+      document.getElementById("ask-coach-label").textContent = `Ask AI Coach about Move ${currentMove}`;
+      if (evalStr) {
+        document.getElementById("eval-headline").textContent = `${evalStr} • White is better`;
+        document.getElementById("eval-bar-label").textContent = evalStr.slice(0, 4);
+      }
+      renderMoveList();
+    }
+
+    // Controls
+    document.getElementById("btn-first").onclick = () => selectMove(1, "+0.00");
+    document.getElementById("btn-prev").onclick = () => selectMove(currentMove - 1);
+    document.getElementById("btn-next").onclick = () => selectMove(currentMove + 1);
+    document.getElementById("btn-last").onclick = () => selectMove(42, "+2.80");
+    document.getElementById("btn-flip").onclick = () => {
+      isFlipped = !isFlipped;
+      renderBoard();
+    };
+
+    // Expandable engine lines toggle
+    document.getElementById("toggle-lines").onclick = () => {
+      const lines = document.getElementById("engine-lines");
+      const icon = document.getElementById("toggle-lines-icon");
+      const isHidden = lines.classList.contains("hidden");
+      lines.classList.toggle("hidden", !isHidden);
+      lines.classList.toggle("flex", isHidden);
+      icon.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
+    };
+
+    // Initial render
+    renderBoard();
+    renderMoveList();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chessway — My Games</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#e5e1e4",
+            "surface-bright": "#39393b",
+            "inverse-surface": "#e5e1e4",
+            "tertiary-fixed-dim": "#adc6ff",
+            "secondary-fixed": "#dce3f0",
+            "surface-tint": "#c6c6c8",
+            "on-tertiary-container": "#0060ce",
+            "on-tertiary-fixed": "#001a42",
+            "inverse-primary": "#5d5e60",
+            "outline-variant": "#44474a",
+            "primary-fixed": "#e2e2e4",
+            "on-primary": "#2f3132",
+            "tertiary-container": "#d8e2ff",
+            "primary-container": "#e2e2e4",
+            "surface-container-low": "#1b1b1d",
+            "tertiary": "#ffffff",
+            "surface-dim": "#131315",
+            "surface-container-high": "#2a2a2c",
+            "primary-fixed-dim": "#c6c6c8",
+            "on-tertiary": "#002e6a",
+            "on-background": "#e5e1e4",
+            "secondary": "#c0c7d3",
+            "surface-container-lowest": "#0e0e10",
+            "on-error-container": "#ffdad6",
+            "inverse-on-surface": "#303032",
+            "error-container": "#93000a",
+            "surface": "#131315",
+            "on-secondary-fixed": "#151c25",
+            "secondary-fixed-dim": "#c0c7d3",
+            "on-secondary": "#2a313b",
+            "on-primary-fixed-variant": "#454749",
+            "outline": "#8f9194",
+            "background": "#131315",
+            "surface-variant": "#353437",
+            "on-surface-variant": "#c5c7c9",
+            "on-error": "#690005",
+            "on-secondary-container": "#afb5c2",
+            "secondary-container": "#404752",
+            "tertiary-fixed": "#d8e2ff",
+            "on-primary-container": "#636466",
+            "primary": "#ffffff",
+            "on-primary-fixed": "#1a1c1d",
+            "on-tertiary-fixed-variant": "#004395",
+            "error": "#ffb4ab",
+            "on-secondary-fixed-variant": "#404752",
+            "surface-container": "#201f21",
+            "surface-container-highest": "#353437"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "gutter": "1.25rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "display-lg-mobile": ["Inter"],
+            "display-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "mono-notation": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "mono-notation": ["13px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+      user-select: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-surface-container-high selection:text-on-surface">
+<div class="flex min-h-screen w-full">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden md:flex flex-col justify-between h-screen w-60 px-space-md py-space-lg sticky top-0 border-r border-outline-variant dark:border-outline-variant bg-surface-container-low dark:bg-surface-container-low shrink-0">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary" data-icon="chess">chess</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface tracking-tight">Chessway</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Analytics</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span>Insights</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md bg-surface-container-high text-on-surface dark:text-on-surface font-semibold transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="sports_esports" style="font-variation-settings: 'FILL' 1;">sports_esports</span>
+<span>My Games</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span>Analysis</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span>AI Coach</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span>Openings</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Compact Sync Card -->
+<div class="px-3 py-3 rounded-xl bg-surface-container border border-outline-variant">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm text-on-surface">Chess.com</span>
+<span class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+            Live
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last synced 4m ago</p>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm">
+<div class="flex justify-between items-center w-full px-space-lg py-space-sm max-w-7xl mx-auto">
+<!-- Left: Mobile Brand + Quick Search -->
+<div class="flex items-center gap-3">
+<div class="flex md:hidden items-center gap-2">
+<span class="font-headline-md text-headline-md text-on-surface dark:text-on-surface font-bold tracking-tight">Chessway</span>
+</div>
+<div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant w-64">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="search" style="font-size: 16px;">search</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Quick jump...</span>
+<span class="ml-auto font-mono-notation text-label-sm text-outline bg-surface-container-high px-1.5 py-0.5 rounded">⌘K</span>
+</div>
+</div>
+<!-- Right: Sync Status, Notifications, Profile -->
+<div class="flex items-center gap-3">
+<div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<span>Chess.com Synced</span>
+</div>
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 relative" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+</button>
+<button class="flex items-center gap-2 p-1 rounded-full hover:bg-surface-container-high transition-colors duration-150" type="button">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Minimalist studio portrait of a focused chess player in soft dark lighting, wearing a dark charcoal crewneck sweater against a matte graphite background, calm and composed expression, clean modern editorial photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhcFSU-JTBJCwo8IJeF7YkiJsk0sHHgjNsNVkZe6IE-WWlSifKov8ATb0yXplY_sKZ3tq4SFY2c3X2eEAHDssHdQ0gSQ5D8UwS_4wyoGwcq5DLTfOqgQ9vzKXq7BjNx_TNXXIIqbyZOsJhHI9q6dFRYzrwRXfDBvtpJx150AVfl-XFV3OPprZHEH8PSGvVSM1Bs1T1cggk8ftVBur21iKkRzrk4DWJiQrVtTZCKR4"/>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-space-lg py-space-xl">
+<!-- 1. Clean Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md mb-space-xl">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">My Games</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">142 games synced from Chess.com</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 px-space-md py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-fixed-dim transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="add" style="font-size: 18px;">add</span>
+<span>Import Games</span>
+</button>
+</div>
+</div>
+<!-- 2. Uncluttered Search, Filters & Sort Bar -->
+<div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-space-lg relative">
+<!-- Search Input -->
+<div class="relative flex-1 max-w-md">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" data-icon="search" style="font-size: 18px;">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-outline font-body-md text-body-md focus:outline-none focus:border-outline transition-colors duration-150" id="game-search" placeholder="Search by opponent or opening..." type="text"/>
+</div>
+<!-- Right Controls: Filters Popover Trigger & Sort Dropdown -->
+<div class="flex items-center gap-2.5">
+<!-- Filters Button -->
+<div class="relative">
+<button aria-expanded="false" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors duration-150" id="filters-toggle" type="button">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="tune" style="font-size: 18px;">tune</span>
+<span>Filters</span>
+<span class="hidden px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm" id="active-filter-count">0</span>
+</button>
+<!-- Filters Popover -->
+<div class="hidden absolute right-0 mt-2 w-72 sm:w-80 p-space-md rounded-xl bg-surface-container border border-outline-variant z-30 shadow-xl" id="filters-popover">
+<div class="flex items-center justify-between mb-3">
+<span class="font-headline-sm text-headline-sm text-on-surface">Filter games</span>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" id="reset-filters" type="button">Reset</button>
+</div>
+<div class="flex flex-col gap-3.5">
+<!-- Result -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Result</label>
+<div class="grid grid-cols-4 gap-1.5" data-filter-group="result">
+<button class="filter-chip active px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-high text-on-surface border border-outline-variant" data-value="all" type="button">All</button>
+<button class="filter-chip px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface" data-value="win" type="button">Win</button>
+<button class="filter-chip px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface" data-value="loss" type="button">Loss</button>
+<button class="filter-chip px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface" data-value="draw" type="button">Draw</button>
+</div>
+</div>
+<!-- Time Control -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Time Control</label>
+<div class="grid grid-cols-4 gap-1.5" data-filter-group="time">
+<button class="filter-chip active px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-high text-on-surface border border-outline-variant" data-value="all" type="button">All</button>
+<button class="filter-chip px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface" data-value="rapid" type="button">Rapid</button>
+<button class="filter-chip px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface" data-value="blitz" type="button">Blitz</button>
+<button class="filter-chip px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface" data-value="bullet" type="button">Bullet</button>
+</div>
+</div>
+<!-- Date -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Date</label>
+<select class="w-full px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-sm text-body-sm focus:outline-none focus:border-outline">
+<option value="all">All time</option>
+<option value="7d">Last 7 days</option>
+<option value="30d">Last 30 days</option>
+<option value="90d">Last 90 days</option>
+</select>
+</div>
+<!-- Analysis Status -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Analysis Status</label>
+<div class="grid grid-cols-3 gap-1.5" data-filter-group="analysis">
+<button class="filter-chip active px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-high text-on-surface border border-outline-variant" data-value="all" type="button">All</button>
+<button class="filter-chip px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface" data-value="analyzed" type="button">Analyzed</button>
+<button class="filter-chip px-2 py-1.5 rounded-lg font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface" data-value="unanalyzed" type="button">Unanalyzed</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Sort Dropdown -->
+<div class="relative">
+<select aria-label="Sort games" class="pl-3.5 pr-8 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-label-md text-label-md focus:outline-none focus:border-outline hover:bg-surface-container-high transition-colors duration-150 cursor-pointer">
+<option value="newest">Newest first</option>
+<option value="oldest">Oldest first</option>
+<option value="accuracy">Highest accuracy</option>
+<option value="rating">Opponent rating</option>
+</select>
+</div>
+</div>
+</div>
+<!-- 3. Clean, Approachable Game List -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl divide-y divide-outline-variant/60 overflow-hidden" id="games-list">
+<!-- Game Row 1 -->
+<div class="game-row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-space-lg py-space-md hover:bg-surface-container-high/60 transition-colors duration-150 cursor-pointer" data-analysis="analyzed" data-opening="Sicilian Najdorf" data-opponent="MagnusV_98" data-result="win" data-time="rapid">
+<div class="flex items-center gap-4 min-w-0">
+<span class="inline-flex items-center justify-center w-12 py-1 rounded-lg bg-tertiary-container/15 text-tertiary-fixed-dim font-label-sm text-label-sm shrink-0">Win</span>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary border border-outline-variant shrink-0" title="Played as White"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">MagnusV_98</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant tabular-nums">(1842)</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+<span>Sicilian Najdorf</span>
+<span class="text-outline">•</span>
+<span>10+0 Rapid</span>
+<span class="text-outline">•</span>
+<span>Today, 14:20</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-16 sm:pl-0">
+<div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="tabular-nums">Analyzed • <span class="text-on-surface font-mono-notation text-mono-notation">88.4%</span></span>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-on-surface transition-colors" data-icon="chevron_right" style="font-size: 18px;">chevron_right</span>
+</div>
+</div>
+<!-- Game Row 2 -->
+<div class="game-row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-space-lg py-space-md hover:bg-surface-container-high/60 transition-colors duration-150 cursor-pointer" data-analysis="analyzed" data-opening="Queen's Gambit Declined" data-opponent="Elena_Karpova" data-result="loss" data-time="blitz">
+<div class="flex items-center gap-4 min-w-0">
+<span class="inline-flex items-center justify-center w-12 py-1 rounded-lg bg-error-container/30 text-error font-label-sm text-label-sm shrink-0">Loss</span>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-sm bg-surface-container-lowest border border-outline shrink-0" title="Played as Black"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Elena_Karpova</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant tabular-nums">(1895)</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+<span>Queen's Gambit Declined</span>
+<span class="text-outline">•</span>
+<span>3+2 Blitz</span>
+<span class="text-outline">•</span>
+<span>Today, 11:05</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-16 sm:pl-0">
+<div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="tabular-nums">Analyzed • <span class="text-on-surface font-mono-notation text-mono-notation">74.2%</span></span>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-on-surface transition-colors" data-icon="chevron_right" style="font-size: 18px;">chevron_right</span>
+</div>
+</div>
+<!-- Game Row 3 -->
+<div class="game-row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-space-lg py-space-md hover:bg-surface-container-high/60 transition-colors duration-150 cursor-pointer" data-analysis="unanalyzed" data-opening="Ruy Lopez: Morphy Defense" data-opponent="TacticalKnight" data-result="win" data-time="rapid">
+<div class="flex items-center gap-4 min-w-0">
+<span class="inline-flex items-center justify-center w-12 py-1 rounded-lg bg-tertiary-container/15 text-tertiary-fixed-dim font-label-sm text-label-sm shrink-0">Win</span>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary border border-outline-variant shrink-0" title="Played as White"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">TacticalKnight</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant tabular-nums">(1810)</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+<span>Ruy Lopez: Morphy Defense</span>
+<span class="text-outline">•</span>
+<span>10+0 Rapid</span>
+<span class="text-outline">•</span>
+<span>Yesterday</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-16 sm:pl-0">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface border border-outline-variant font-label-sm text-label-sm hover:bg-surface-bright transition-colors duration-150" onclick="event.stopPropagation();" type="button">
+                Analyze
+              </button>
+<span class="material-symbols-outlined text-outline group-hover:text-on-surface transition-colors" data-icon="chevron_right" style="font-size: 18px;">chevron_right</span>
+</div>
+</div>
+<!-- Game Row 4 -->
+<div class="game-row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-space-lg py-space-md hover:bg-surface-container-high/60 transition-colors duration-150 cursor-pointer" data-analysis="analyzed" data-opening="Caro-Kann Defense" data-opponent="Soren_GM_Fan" data-result="draw" data-time="rapid">
+<div class="flex items-center gap-4 min-w-0">
+<span class="inline-flex items-center justify-center w-12 py-1 rounded-lg bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm shrink-0">Draw</span>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-sm bg-surface-container-lowest border border-outline shrink-0" title="Played as Black"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Soren_GM_Fan</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant tabular-nums">(1864)</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+<span>Caro-Kann Defense</span>
+<span class="text-outline">•</span>
+<span>15+10 Rapid</span>
+<span class="text-outline">•</span>
+<span>Yesterday</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-16 sm:pl-0">
+<div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="tabular-nums">Analyzed • <span class="text-on-surface font-mono-notation text-mono-notation">91.7%</span></span>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-on-surface transition-colors" data-icon="chevron_right" style="font-size: 18px;">chevron_right</span>
+</div>
+</div>
+<!-- Game Row 5 -->
+<div class="game-row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-space-lg py-space-md hover:bg-surface-container-high/60 transition-colors duration-150 cursor-pointer" data-analysis="analyzed" data-opening="Italian Game: Giuoco Piano" data-opponent="BlitzMaster77" data-result="win" data-time="blitz">
+<div class="flex items-center gap-4 min-w-0">
+<span class="inline-flex items-center justify-center w-12 py-1 rounded-lg bg-tertiary-container/15 text-tertiary-fixed-dim font-label-sm text-label-sm shrink-0">Win</span>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary border border-outline-variant shrink-0" title="Played as White"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">BlitzMaster77</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant tabular-nums">(1792)</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+<span>Italian Game: Giuoco Piano</span>
+<span class="text-outline">•</span>
+<span>5+0 Blitz</span>
+<span class="text-outline">•</span>
+<span>Oct 22</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-16 sm:pl-0">
+<div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="tabular-nums">Analyzed • <span class="text-on-surface font-mono-notation text-mono-notation">84.9%</span></span>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-on-surface transition-colors" data-icon="chevron_right" style="font-size: 18px;">chevron_right</span>
+</div>
+</div>
+<!-- Game Row 6 -->
+<div class="game-row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-space-lg py-space-md hover:bg-surface-container-high/60 transition-colors duration-150 cursor-pointer" data-analysis="unanalyzed" data-opening="French Defense: Winawer" data-opponent="Nora_Chess" data-result="loss" data-time="bullet">
+<div class="flex items-center gap-4 min-w-0">
+<span class="inline-flex items-center justify-center w-12 py-1 rounded-lg bg-error-container/30 text-error font-label-sm text-label-sm shrink-0">Loss</span>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-sm bg-surface-container-lowest border border-outline shrink-0" title="Played as Black"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Nora_Chess</span>
+<span class="font-mono-notation text-mono-notation text-on-surface-variant tabular-nums">(1755)</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+<span>French Defense: Winawer</span>
+<span class="text-outline">•</span>
+<span>1+0 Bullet</span>
+<span class="text-outline">•</span>
+<span>Oct 21</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pl-16 sm:pl-0">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface border border-outline-variant font-label-sm text-label-sm hover:bg-surface-bright transition-colors duration-150" onclick="event.stopPropagation();" type="button">
+                Analyze
+              </button>
+<span class="material-symbols-outlined text-outline group-hover:text-on-surface transition-colors" data-icon="chevron_right" style="font-size: 18px;">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- 4. Simple, Clean Pagination -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-space-lg pt-2">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Showing 1–12 of 142 games</p>
+<div class="flex items-center gap-1.5">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant font-label-md text-label-md text-outline cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined" data-icon="chevron_left" style="font-size: 16px;">chevron_left</span>
+<span>Previous</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md border border-outline-variant" type="button">1</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors" type="button">2</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors" type="button">3</button>
+<span class="px-1.5 text-outline font-label-md text-label-md">...</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-colors" type="button">12</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface hover:bg-surface-container-high transition-colors" type="button">
+<span>Next</span>
+<span class="material-symbols-outlined" data-icon="chevron_right" style="font-size: 16px;">chevron_right</span>
+</button>
+</div>
+</div>
+</main>
+</div>
+</div>
+<script>
+    // Filters Popover Toggle
+    const filtersToggle = document.getElementById('filters-toggle');
+    const filtersPopover = document.getElementById('filters-popover');
+    const resetFiltersBtn = document.getElementById('reset-filters');
+    const activeFilterCountEl = document.getElementById('active-filter-count');
+    const searchInput = document.getElementById('game-search');
+    const gameRows = document.querySelectorAll('.game-row');
+
+    const activeFilters = {
+      result: 'all',
+      time: 'all',
+      analysis: 'all'
+    };
+
+    filtersToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = filtersPopover.classList.contains('hidden');
+      filtersPopover.classList.toggle('hidden', !isHidden);
+      filtersToggle.setAttribute('aria-expanded', String(isHidden));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!filtersPopover.contains(e.target) && !filtersToggle.contains(e.target)) {
+        filtersPopover.classList.add('hidden');
+        filtersToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      let activeCount = 0;
+      if (activeFilters.result !== 'all') activeCount++;
+      if (activeFilters.time !== 'all') activeCount++;
+      if (activeFilters.analysis !== 'all') activeCount++;
+
+      if (activeCount > 0) {
+        activeFilterCountEl.textContent = activeCount;
+        activeFilterCountEl.classList.remove('hidden');
+      } else {
+        activeFilterCountEl.classList.add('hidden');
+      }
+
+      gameRows.forEach((row) => {
+        const opponent = row.dataset.opponent.toLowerCase();
+        const opening = row.dataset.opening.toLowerCase();
+        const matchesQuery = !query || opponent.includes(query) || opening.includes(query);
+        const matchesResult = activeFilters.result === 'all' || row.dataset.result === activeFilters.result;
+        const matchesTime = activeFilters.time === 'all' || row.dataset.time === activeFilters.time;
+        const matchesAnalysis = activeFilters.analysis === 'all' || row.dataset.analysis === activeFilters.analysis;
+
+        row.style.display = (matchesQuery && matchesResult && matchesTime && matchesAnalysis) ? '' : 'none';
+      });
+    }
+
+    document.querySelectorAll('[data-filter-group]').forEach((group) => {
+      const groupName = group.dataset.filterGroup;
+      group.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          group.querySelectorAll('.filter-chip').forEach((c) => {
+            c.classList.remove('active', 'bg-surface-container-high', 'text-on-surface');
+            c.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+          });
+          chip.classList.add('active', 'bg-surface-container-high', 'text-on-surface');
+          chip.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+          activeFilters[groupName] = chip.dataset.value;
+          applyFilters();
+        });
+      });
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      activeFilters.result = 'all';
+      activeFilters.time = 'all';
+      activeFilters.analysis = 'all';
+      document.querySelectorAll('[data-filter-group]').forEach((group) => {
+        group.querySelectorAll('.filter-chip').forEach((chip) => {
+          const isAll = chip.dataset.value === 'all';
+          chip.classList.toggle('active', isAll);
+          chip.classList.toggle('bg-surface-container-high', isAll);
+          chip.classList.toggle('text-on-surface', isAll);
+          chip.classList.toggle('bg-surface-container-low', !isAll);
+          chip.classList.toggle('text-on-surface-variant', !isAll);
+        });
+      });
+      applyFilters();
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+  </script>
+</body></html>

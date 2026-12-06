@@ -1,4 +1,6 @@
-"""Authentication: registration, login, sessions/tokens.
+"""Authentication: Google OpenID Connect and email + password, one session system.
 
-Layout: router.py (HTTP), schemas.py (Pydantic I/O), models.py (ORM),
-service.py (business logic). Not implemented yet."""
+Layout: router.py (Google, session, logout), password_router.py (email +
+password), schemas.py, models.py, service.py (Google identities),
+password_service.py, tokens.py (email tokens), sessions.py, dependencies.py.
+"""

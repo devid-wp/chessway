@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Thin wrapper: run the PostgreSQL helper (backend/app/devtools/pgctl.py) in the backend venv.
+#   scripts/pgctl status | ensure | stop | check-test | migrations   (see --help)
+root="$(cd "$(dirname "$0")/.." && pwd)"
+[ -x "$root/backend/.venv/bin/python" ] || { echo "backend/.venv missing - run 'make install'" >&2; exit 1; }
+cd "$root/backend" && exec .venv/bin/python -m app.devtools.pgctl "$@"

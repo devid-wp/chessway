@@ -43,10 +43,10 @@ command -v "${PNPM:-pnpm}" >/dev/null 2>&1 || {
 
 backend_target=backend-lite
 if [ "$mode" != lite ]; then
-  if backend/.venv/bin/python scripts/db_ready.py; then
+  if scripts/pgctl ensure --no-start; then
     backend_target=backend
   elif [ "$mode" = db ]; then
-    echo "Start it with: sudo rc-service postgresql-17 start" >&2
+    echo "Start it with: make db-start" >&2
     exit 1
   else
     echo "-> Falling back to lite mode (no database). Use --db to require PostgreSQL."

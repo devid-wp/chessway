@@ -11,12 +11,13 @@ PG_SLOT ?= 17
 
 BACKEND_VENV := backend/.venv
 VENV_BIN := $(BACKEND_VENV)/bin
-DB_READY := $(VENV_BIN)/python scripts/db_ready.py
+# PostgreSQL helper (scripts/pgctl): never migrates, resets or drops anything.
+PGCTL := PG_SLOT="$(PG_SLOT)" scripts/pgctl
 # Only watch app code for reloads (not .venv) — far fewer inotify watches, less CPU.
 UVICORN := .venv/bin/uvicorn app.main:app --reload --reload-dir app
 
-.PHONY: help env install backend backend-lite frontend db migrate migration test lint format \
-	check check-python check-pnpm check-venv up down logs docker-db docker-reset-db
+.PHONY: help env install backend backend-lite play frontend db-setup db-verify db-status db-start db-stop migrate migration test test-postgres create-test-user reset-test-user-password smoke lint format \
+	check check-python check-pnpm check-venv run-backend dev dev-stop up down logs docker-db docker-reset-db
 
 help: ## Show available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  \033[1m%-16s\033[0m %s\n", $$1, $$2}'
@@ -45,18 +46,27 @@ install: check-python check-pnpm ## Install backend (venv) and frontend (pnpm) d
 	cd frontend && $(PNPM) install --frozen-lockfile
 
 # --- Native development -----------------------------------------------------
-backend: check-venv ## Run the backend with reload (needs PostgreSQL; applies migrations first)
-	@$(DB_READY) || { \
-		echo; \
-		echo "Start PostgreSQL first:  sudo rc-service postgresql-$(PG_SLOT) start"; \
-		echo "Not installed yet? See 'Native development on Gentoo' in README.md."; \
-		echo "Or run without a database:  make backend-lite"; \
-		exit 1; }
-	cd backend && .venv/bin/alembic upgrade head && exec $(UVICORN)
+backend: check-venv ## Run the backend with reload (needs PostgreSQL running; reports pending migrations, never applies them)
+	@$(PGCTL) ensure --no-start
+	@$(PGCTL) migrations; rc=$$?; [ $$rc -eq 0 ] || [ $$rc -eq 2 ]
+	@$(MAKE) --no-print-directory run-backend
+
+run-backend: check-venv
+	cd backend && exec $(UVICORN)
+
+dev: ## Start everything: PostgreSQL (if stopped), backend + frontend in one terminal; pending migrations are reported, not applied
+	@PNPM="$(PNPM)" PG_SLOT="$(PG_SLOT)" exec scripts/dev.sh
+
+dev-stop: ## Stop a running 'make dev' (Ctrl+C in its terminal works too)
+	@scripts/dev.sh --stop
 
 backend-lite: check-venv ## Run the backend without PostgreSQL (no migrations; /health reports "degraded")
 	@echo "Lightweight mode: no database, no migrations. DB-backed endpoints will fail."
 	cd backend && exec $(UVICORN)
+
+play: check-venv ## Run the backend on a local SQLite file (no PostgreSQL; for trying the app)
+	@echo "Play mode: SQLite database backend/.play.db (delete it to start over)."
+	cd backend && export SQLITE_PATH=.play.db && .venv/bin/alembic upgrade head && exec $(UVICORN)
 
 frontend: check-pnpm ## Run the Next.js dev server (http://localhost:3000)
 	@test -d frontend/node_modules || { echo "frontend/node_modules missing - run 'make install'"; exit 1; }
@@ -65,21 +75,24 @@ frontend: check-pnpm ## Run the Next.js dev server (http://localhost:3000)
 		API_PROXY_TARGET="$${API_PROXY_TARGET:-http://localhost:8000}" \
 		NEXT_TELEMETRY_DISABLED=1 exec $(PNPM) dev
 
-db: check-venv ## Verify the native PostgreSQL is installed and reachable, then apply migrations
-	@{ command -v postgres >/dev/null 2>&1 || ls /usr/lib*/postgresql-*/bin/postgres >/dev/null 2>&1; } || { \
-		echo "PostgreSQL is not installed. On Gentoo:"; \
-		echo "  sudo emerge --ask dev-db/postgresql:$(PG_SLOT)"; \
-		echo "then follow 'Native development on Gentoo' in README.md."; \
-		exit 1; }
-	@$(DB_READY) || { \
-		echo; \
-		echo "PostgreSQL is installed but not reachable with the settings in .env."; \
-		echo "  Start it:            sudo rc-service postgresql-$(PG_SLOT) start"; \
-		echo "  Role/db missing?     see README.md, step 'Create the role and database'"; \
-		exit 1; }
-	cd backend && .venv/bin/alembic upgrade head
+db-setup: check-venv ## Guided setup: start PostgreSQL if stopped, verify dev + test DB and roles, offer to create the test DB (asks first)
+	@$(PGCTL) setup
 
-migrate: check-venv ## Apply database migrations
+db-verify: check-venv ## Verify the test target, run make test-postgres, report passed/failed/skipped
+	@$(PGCTL) verify
+
+db-status: check-venv ## Report PostgreSQL: service, dev + test databases, pending migrations (read-only, no sudo)
+	@$(PGCTL) status
+
+db-start: check-venv ## Start PostgreSQL via OpenRC if it is stopped (uses sudo; a running server is left alone)
+	@$(PGCTL) ensure
+
+db-stop: check-venv ## Stop the PostgreSQL service (uses sudo; refuses while 'make dev' is running)
+	@scripts/dev.sh --status >/dev/null 2>&1 && { echo "make dev is running: stop it first (make dev-stop)."; exit 1; } || true
+	@$(PGCTL) stop
+
+migrate: check-venv ## Apply migrations to the DEVELOPMENT database (explicit; never run automatically)
+	@$(PGCTL) ensure --no-start
 	cd backend && .venv/bin/alembic upgrade head
 
 migration: check-venv ## Create a migration: make migration m="add users table"
@@ -88,6 +101,19 @@ migration: check-venv ## Create a migration: make migration m="add users table"
 # --- Quality ----------------------------------------------------------------
 test: check-venv ## Run backend tests (no database needed)
 	cd backend && .venv/bin/pytest
+
+test-postgres: check-venv ## Run PostgreSQL integration tests against <POSTGRES_DB>_test only (refuses anything else)
+	@$(PGCTL) check-test
+	cd backend && CHESSWAY_PG_TESTS=1 .venv/bin/pytest tests/integration -v
+
+create-test-user: check-venv ## Create the local test account (idempotent; prints a random password once)
+	cd backend && .venv/bin/python -m app.devtools.dev_user create
+
+reset-test-user-password: check-venv ## Set a NEW random password for the local test account (dev only)
+	cd backend && .venv/bin/python -m app.devtools.dev_user reset-password
+
+smoke: check-venv ## End-to-end auth smoke test against the running stack (make backend + make frontend)
+	$(VENV_BIN)/python scripts/auth_smoke.py
 
 lint: check-venv check-pnpm ## Lint and type-check backend and frontend
 	cd backend && .venv/bin/ruff check . && .venv/bin/mypy app tests

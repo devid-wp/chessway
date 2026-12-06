@@ -11,7 +11,7 @@ export default function AnalyzePage() {
       <PageHeader
         eyebrow="Analyze"
         title="Analysis board"
-        description="Load a PGN or FEN, step through the moves, and try alternatives from any position. Engine evaluation is not connected yet."
+        description="Load a PGN or FEN, step through the moves, and try alternatives from any position. For engine evaluation of your own games, import them in My Games."
       />
       <AnalysisBoard />
     </div>

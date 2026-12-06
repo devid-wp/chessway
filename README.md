@@ -54,6 +54,7 @@ If the prefix is `/usr`, set a user prefix first: `npm config set prefix ~/.loca
 
 ```bash
 sudo emerge --ask dev-db/postgresql:17
+sudo eselect postgresql set 17               # psql, createdb, ... on PATH
 
 # Recommended before initialising: password auth over TCP (Gentoo's default is "trust").
 sudo sed -i 's/^PG_INITDB_OPTS=.*/PG_INITDB_OPTS="--encoding=UTF8 --auth-local=peer --auth-host=scram-sha-256"/' \
@@ -72,6 +73,7 @@ To save battery, **don't** add it to a runlevel. Start it when you work on Chess
 ```bash
 sudo -u postgres createuser --pwprompt chessway    # type the POSTGRES_PASSWORD from .env
 sudo -u postgres createdb --owner=chessway chessway
+sudo -u postgres createdb --owner=chessway chessway_test   # only for make test-postgres
 ```
 
 (`doas -u postgres …` works the same way.)
@@ -81,8 +83,13 @@ sudo -u postgres createdb --owner=chessway chessway
 ```bash
 make env          # creates .env from .env.example; set POSTGRES_PASSWORD
 make install      # backend/.venv (pip) + frontend/node_modules (pnpm)
-make db           # checks PostgreSQL is installed and reachable, applies migrations
-make backend      # http://localhost:8000 (applies migrations, then reloads on change)
+make db-setup     # guided: start, verify dev + test DB, offer to create chessway_test (asks first)
+make db-verify    # runs the PostgreSQL integration tests and reports passed/failed/skipped
+make db-start     # starts PostgreSQL through OpenRC if it is stopped (sudo)
+make db-status    # server, dev + test databases, pending migrations
+make migrate      # explicit: apply migrations to the development database
+make dev          # everything in one terminal: PostgreSQL (if stopped), backend, frontend
+make backend      # http://localhost:8000 (reports pending migrations, reloads on change)
 make frontend     # http://localhost:3000 (in a second terminal)
 ```
 
@@ -97,8 +104,35 @@ make backend-lite   # no DB, no migrations; /health answers 503 "degraded"
 make frontend
 ```
 
-Use this for frontend or UI work, or when PostgreSQL isn't installed yet. `make test` and
-`make check` never need a database.
+`make test` and `make check` never need a database. They run on SQLite. To verify against
+the real PostgreSQL server (create `chessway_test` once, as in step 3:
+`sudo -u postgres createdb --owner=chessway chessway_test`):
+
+```bash
+make test-postgres   # migrations, auth flows and concurrency on PostgreSQL
+make smoke           # with make backend + make frontend running: end-to-end auth via the proxy
+```
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#verifying-the-database-and-authentication) for
+what each covers and the manual browser checklist. Signing in **does** need PostgreSQL, because
+sessions and users live there. In lite mode, only `/login` and the public API endpoints work.
+
+### Sign-in (email + password, Google)
+
+Accounts sign in with email + password or with Google. For Google, put `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET` and `SECRET_KEY` in `.env`. Email sign-up works locally with no setup:
+with `MAIL_BACKEND=outbox` (the development default), password reset emails are written
+as `.eml` files to `backend/.mail-outbox/` instead of being sent. Production needs SMTP
+credentials. Both setups are covered in [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md).
+
+### Your Chess.com games
+
+Chessway is a personal analysis tool built around your own Chess.com history. Open **My Games**,
+enter your Chess.com username, and it imports your public games through Chess.com's Published-Data
+API (no password, no private data), then lets you review any game move by move. For engine
+evaluation install Stockfish on the machine (`sudo emerge --ask games-board/stockfish`; it is
+optional). Chessway is an independent product and is not affiliated with Chess.com. Details in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Optional: Docker Compose
 
@@ -114,4 +148,5 @@ make test        # backend tests only
 ```
 
 More detail: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) ·
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ·
+[`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md) · [`docs/RATINGS.md`](docs/RATINGS.md)

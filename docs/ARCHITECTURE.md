@@ -13,7 +13,9 @@ Browser ──HTTP──▶ Next.js server (:3000)
                     ▼
                  FastAPI (:8000) ──SQLAlchemy/psycopg──▶ PostgreSQL (:5432)
                     │
-                    └──(later)──▶ OpenRouter API, Stockfish, Chess.com API
+                    ├──HTTPS──▶ Chess.com Published-Data API (public, read-only)
+                    ├──UCI────▶ Stockfish (child process of the backend)
+                    └──(later)──▶ OpenRouter API
 ```
 
 - **The browser only talks to the Next.js origin.** `next.config.ts` rewrites `/api/:path*` to
@@ -41,7 +43,10 @@ app/
 ├── api/v1/router.py   mounts every module router under /api/v1
 └── modules/
     ├── health/        implemented: GET /api/v1/health
-    ├── auth/ users/ games/ analysis/ openings/ puzzles/ coach/
+    ├── auth/          implemented: email + password, Google OIDC, sessions, CSRF (see AUTHENTICATION.md)
+    ├── users/         implemented: profiles, usernames
+    ├── ratings/       models only: Glicko-2 pools (see RATINGS.md)
+    ├── games/ analysis/ openings/ puzzles/ coach/
     │   ├── router.py  HTTP layer (thin: validation, status codes)
     │   ├── schemas.py Pydantic request/response models
     │   ├── models.py  SQLAlchemy ORM models
@@ -98,6 +103,92 @@ Decisions:
 - **PWA-ready:** web manifest and theme colour are in place. A service worker and offline
   support are deferred until there is something worth caching.
 - `cacheComponents` (Next 16) is enabled as scaffolded.
+- **Auth on the client.** `src/proxy.ts` redirects requests without a session cookie to
+  `/login`. `features/auth/AuthProvider` mirrors `/api/v1/auth/me`, and `<AuthGuard>` (the
+  `(app)` layout) is the authoritative gate. Pages under `(auth)` (`/login`, `/register`,
+  `/forgot-password`, `/reset-password`, `/onboarding`) are outside the app
+  shell; all but `/onboarding` are public.
+
+## Chess.com import and game analysis
+
+Chessway is a personal analysis product built around the user's own Chess.com history. It is an
+independent product, not affiliated with Chess.com, and uses only the public Published-Data API
+(no credentials, no private data). Chess.com identity is separate from sign-in: Google and
+email/password authentication never touch it.
+
+**Modules.** `chesscom` (connection + import), `games` (imported games, My Games API),
+`analysis` (Stockfish, move annotations, insights), `coach` (OpenRouter conversations).
+
+**Tables** (migration `5d7e2a91c4f3`):
+
+| Table | Purpose | Key constraints |
+| --- | --- | --- |
+| `chesscom_accounts` | One connected username per user, public profile, import job state | `UNIQUE(user_id)` |
+| `chesscom_archive_syncs` | Per-month state: status, counts, ETag/Last-Modified, errors | `UNIQUE(account_id, year, month)` |
+| `imported_games` | Games with PGN and metadata | `UNIQUE(user_id, source, external_id)`; indexes for newest-first, result and time-class filters |
+| `game_analyses` | Stored Stockfish output (JSONB on PostgreSQL) | `UNIQUE(game_id, depth)` |
+
+`external_id` comes from the game URL (`live/123456789`, `daily/987654`). Deleting a connection
+cascades to its games, analyses and archive rows.
+
+**Import flow** (`chesscom/importer.py`). `PUT /chesscom/account` validates the public profile,
+stores the connection and starts a background task, returning immediately.
+
+1. *Claim*: a conditional `UPDATE` sets `import_status=running` unless a run with a fresh
+   heartbeat already holds the account, so there is one run per account even across processes.
+2. Refresh the profile and fetch the archive list; process months **oldest first**, one request
+   at a time.
+3. Per month: parse, `INSERT ... ON CONFLICT DO NOTHING`, update the month row and heartbeat,
+   **commit**. Progress is durable per month.
+4. A month synced after it ended (plus a 6 h grace period) is final and never fetched again.
+   Current/unfinished months are re-fetched with `If-None-Match`; unchanged ones cost a 304.
+   Failed months are retried on the next sync.
+
+*Resume*: a `running` import whose heartbeat is older than `CHESSCOM_STALE_IMPORT_SECONDS` is
+reported as `interrupted`; at backend start such imports are resumed automatically, and
+"Sync now" resumes them manually. Re-processing a month can never duplicate games.
+
+*Etiquette* (`chesscom/client.py`): descriptive User-Agent, strictly serial requests with a
+minimum gap, `Retry-After` honoured on 429, exponential backoff on 5xx/network errors,
+404/410 mapped to clear errors, URLs built only from validated usernames and integers. Variants
+(Chess960, etc.), games without PGN, and unparsable PGN are skipped and counted per month.
+
+**Background tasks** (`core/jobs.py`) are plain asyncio tasks inside the backend process. This
+is deliberate for the first version (no broker, no extra service). Limits: a restart interrupts
+running work (recovered as above); jobs are not distributed across processes (the database claim
+keeps them safe, but a second process doesn't share the first one's tasks); no priorities or
+retries beyond the import's own. If imports or analysis outgrow this, replace `BackgroundJobs`
+with a queue worker behind the same `ImportManager`/`AnalysisManager` interfaces.
+
+**Stockfish** (`analysis/engine.py`) runs server-side over UCI via python-chess; it is never
+run in the browser and never involves an LLM. `POST /games/{id}/analysis` evaluates the start
+position and the position after every move at a configurable depth (clamped to
+`ANALYSIS_MIN_DEPTH..ANALYSIS_MAX_DEPTH`), stores score (White's view), best move and principal
+variation per position, and is reused for the same `(game, depth)`. A game is only reported as
+analysed when the stored row is `completed`; a pending/running/failed analysis exposes no
+evaluations. It also stores the runner-up line (MultiPV 2) so that "only move" can be judged.
+Move annotations (`!!`, `!`, `!?`, `?!`, `?`, `??`) are derived, deterministically, from the stored
+scores by `analysis/annotations.py`; see [MOVE_CLASSIFICATION.md](MOVE_CLASSIFICATION.md) for the
+rules and their limits. `GET /insights/moves` counts them over the user's analysed games and
+returns nothing statistical until at least three games are analysed.
+
+**AI Coach** (`coach/`): questions are answered by OpenRouter, called from the backend only
+(`openrouter.py`; the key never reaches the browser and is never logged). For each question the
+server builds verified context (`context.build_position_context`): game metadata, player colour,
+the FEN at the position asked about, the move played, neighbouring moves, Stockfish evaluation,
+best move and line, the runner-up, the move's annotation and the server's explanation, relevant
+annotations of the game, the analysis runs, recurring weaknesses across games, and an explicit
+`limitations` list for anything missing. The coach's instructions (`prompts.py`) live only on the
+server. Conversations are stored in PostgreSQL (`coach_sessions`, `coach_messages`), per user and
+game; every endpoint returns 404 for another user's data. A question and its answer are stored
+together only after the model answered, so a failed OpenRouter call (timeout, 429, 5xx, bad
+key, empty answer) leaves the conversation untouched and returns a generic error. Protections,
+all in-process like the auth rate limiter: per-user burst and hourly budgets
+(`COACH_BURST_PER_USER`, `COACH_PER_USER` in `core/rate_limit.py`), one question at a time per
+user, `COACH_MAX_CONCURRENT` model calls at once (beyond that: refused with `Retry-After`), a
+message length cap and a per-conversation size cap. The browser replays every variation the coach
+writes with the rules engine and flags lines that are not legal.
+`GET /coach/games/{id}/context` still returns the public, non-private facts for a game.
 
 ## Configuration
 

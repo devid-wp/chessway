@@ -23,13 +23,15 @@ make install    # backend/.venv (editable install + dev tools) and frontend/node
 
 | Mode                    | Commands                                                       |
 | ----------------------- | -------------------------------------------------------------- |
-| Native (default)        | `sudo rc-service postgresql-17 start`, then `make db`, `make backend`, `make frontend` |
+| One command (recommended) | `make dev`: starts PostgreSQL if stopped (sudo only then), reports pending migrations (never applies them), runs backend + frontend with labelled logs; Ctrl+C stops all (`make dev-stop` from another terminal) |
+| Native, step by step    | `make db-start`, `make db-status`, `make migrate` (explicit), `make backend`, `make frontend` |
 | Lightweight (no DB)     | `make backend-lite` and `make frontend`                        |
+| Play (SQLite file)      | `make play` and `make frontend`: full app without PostgreSQL; delete `backend/.play.db` to reset. Not a substitute for `make test-postgres` |
 | Docker (optional)       | `make up` (stop with `make down`)                              |
 
 Native mode runs everything directly on the machine with fast reloads. The backend reads the
 root `.env` and connects to PostgreSQL on `POSTGRES_HOST=localhost`. `make backend` checks the
-database first (`scripts/db_ready.py`), applies migrations, then starts uvicorn, watching only
+database first (`scripts/pgctl ensure --no-start`), reports pending migrations without applying them, then starts uvicorn, watching only
 `backend/app` for reloads. The frontend proxies `/api` to `API_PROXY_TARGET`, which
 `make frontend` reads from `.env` (default `http://localhost:8000`).
 
@@ -58,6 +60,176 @@ To reset the native database (destructive):
 `sudo -u postgres dropdb chessway && sudo -u postgres createdb --owner=chessway chessway`, then
 `make migrate`. With Docker, `make docker-reset-db` deletes the volume.
 
+## PostgreSQL automation
+
+| Command | What it does |
+| ------- | ------------ |
+| `make db-setup` | Guided first-time setup, safe to re-run: starts the service if stopped (never restarts a running one), waits (bounded) for readiness, verifies `chessway` and `chessway_test`, the role's connect/CREATE rights, the Alembic configuration and pending migrations, then prints a final report (OK / WARN / ACTION / FAIL). Creates **only** `chessway_test`, and only after you type `y` at a prompt that shows the exact command. Never creates/drops/alters `chessway`, roles or passwords; never migrates; never stops PostgreSQL. |
+| `make db-verify` | Checks the test URL is the local `<POSTGRES_DB>_test`, that PostgreSQL answers, then runs `make test-postgres` and reports passed / failed / skipped. Opens only the test database; never starts anything. |
+| `make db-status` | Read-only report: OpenRC service state, server reachability, the **development** (`POSTGRES_DB`) and **test** (`<POSTGRES_DB>_test`) databases, pending migrations. No sudo. |
+| `make db-start` | Starts `postgresql-17` through OpenRC **only if it is stopped**. A running server is never restarted. Needs `sudo` (see below). |
+| `make db-stop` | Stops the service. Refuses while `make dev` is running. |
+| `make dev` | `db-start` logic, then reports pending migrations, then backend + frontend. On exit PostgreSQL is stopped **only if this run started it**. |
+| `make migrate` | The only way migrations reach the development database, always explicit. `make dev`, `make backend` and `make db-*` never apply them. |
+| `make test-postgres` | Integration tests against `<POSTGRES_DB>_test` only (see above). |
+
+Nothing here creates, drops, resets or migrates a database. The service is detected from
+`/etc/init.d/postgresql-<PG_SLOT>` (default slot 17; `PG_SERVICE=` overrides) and its state from
+`/run/openrc/started/`, which any user can read, so no password prompt is needed to *look*.
+Connection checks distinguish: server down, timeout, still starting, wrong password, missing
+database. Credentials come from `.env` and are never printed.
+
+**Privileges.** Starting and stopping the service runs exactly one command,
+`sudo /usr/bin/rc-service postgresql-17 start|stop`. In a terminal, sudo asks for your password
+as usual. Without a terminal `sudo -n` is used, so it fails with a clear message instead of
+hanging. Optional, to avoid the prompt, a *narrow* rule created by you (not by the tooling):
+
+```bash
+# Replace <you> with your login. visudo checks the syntax before installing the file.
+sudo visudo -f /etc/sudoers.d/chessway-postgres
+#   <you> ALL=(root) NOPASSWD: /usr/bin/rc-service postgresql-17 start, /usr/bin/rc-service postgresql-17 stop
+```
+
+That allows only those two exact commands (no wildcards, no other services).
+
+**`make dev` lock.** The single-instance lock file stores `<pid> <process start time>`. A lock
+whose process is gone, or whose pid has been reused by another program, is recognised as stale
+and removed with a message (`Removing stale lock …`); `make dev-stop` does the same and reports
+`No running 'make dev' found.` If `make dev-stop` times out, the other terminal is probably
+waiting for your sudo password to stop PostgreSQL: answer it, or press Ctrl+C there to leave
+PostgreSQL running (then `make db-stop` later).
+
+## Chess.com import and Stockfish (local setup)
+
+- **Import** needs only internet access: it reads Chess.com's public API with a descriptive
+  User-Agent (set `CHESSCOM_USER_AGENT` with a contact address for real deployments). Open
+  `/games`, enter a Chess.com username and the import runs in the backend process. If you stop
+  the backend mid-import it resumes on the next start (or press "Resume import").
+- **Stockfish** is optional and runs server-side. Install it yourself (not done by any make
+  target): `sudo emerge --ask games-board/stockfish`, or set `STOCKFISH_PATH`. Without it the
+  game page says analysis is unavailable and nothing else breaks.
+- Tests use recorded-shape fakes for Chess.com (`backend/tests/fakes/chesscom.py`) and for
+  Stockfish (`backend/tests/fakes/engine.py`); they never call the network or need an engine.
+  `make test-postgres` additionally runs `tests/integration/test_postgres_games.py` (conflict
+  handling, concurrent claims, JSONB, cascades) against a real PostgreSQL.
+- Limitation: background work runs inside the backend process (see ARCHITECTURE.md). Run a single
+  backend process; with several workers, imports stay safe (database claim) but progress is only
+  tracked by the process that runs them.
+
+## PostgreSQL setup on Gentoo (one time, needs root)
+
+You run these yourself (one-time setup). Afterwards only the service start/stop goes through `sudo`, see [PostgreSQL automation](#postgresql-automation). The connection comes from the
+`POSTGRES_*` variables in `.env`; there is no separate `DATABASE_URL` variable. The backend
+builds `postgresql+psycopg://POSTGRES_USER:POSTGRES_PASSWORD@POSTGRES_HOST:POSTGRES_PORT/POSTGRES_DB`
+from them.
+
+```bash
+sudo emerge --ask dev-db/postgresql:17
+sudo eselect postgresql set 17            # puts psql/createdb for slot 17 on PATH
+
+# Before initialising: password (SCRAM) auth over TCP, peer auth on the local socket.
+sudo sed -i 's/^PG_INITDB_OPTS=.*/PG_INITDB_OPTS="--encoding=UTF8 --auth-local=peer --auth-host=scram-sha-256"/' \
+    /etc/conf.d/postgresql-17
+sudo emerge --config dev-db/postgresql:17  # initdb into /var/lib/postgresql/17/data
+sudo rc-service postgresql-17 start        # not added to a runlevel: start it when needed
+
+# Role and databases. Type the POSTGRES_PASSWORD from .env at the prompt.
+sudo -u postgres createuser --pwprompt chessway
+sudo -u postgres createdb --owner=chessway chessway
+sudo -u postgres createdb --owner=chessway chessway_test   # for make test-postgres
+```
+
+Check it:
+
+```bash
+psql -h localhost -U chessway chessway -c 'select version();'
+make db-status   # server, dev + test databases, pending migrations (read-only)
+```
+
+Battery: the backend keeps at most `DB_POOL_SIZE + DB_MAX_OVERFLOW` (default 5 + 5)
+connections per process. Stop the server with `sudo rc-service postgresql-17 stop` when done.
+
+## Verifying the database and authentication
+
+The unit suite (`make test`, CI) runs on in-memory SQLite. That **does not** prove PostgreSQL
+compatibility: SQLite ignores `VARCHAR` lengths, has no native `uuid`/`timestamptz`, can't
+reflect expression indexes, and serializes whole transactions, so real row-lock races never
+happen there. Three further layers run against the real server.
+
+### 1. Integration tests: `make test-postgres`
+
+Runs `backend/tests/integration/` against `<POSTGRES_DB>_test` (from `.env`) and nothing else.
+Set `CHESSWAY_TEST_DATABASE_URL=postgresql+psycopg://…/name_test` to use another database.
+The target is checked in code (`app/devtools/pgctl.py: resolve_test_url`): it must be a
+**local** PostgreSQL database whose name ends in `_test` and differs from the development
+database, otherwise the run is refused before any connection. `make test-postgres` first runs
+`scripts/pgctl check-test` (server up, database exists), and the fixtures re-check
+`SELECT current_database()` before dropping or truncating anything. The application's own
+engine (the development database) is blocked during tests. If the server isn't reachable the
+run fails; it never silently skips, and it never starts the server (use `make db-start`).
+
+| File | Covers |
+| ---- | ------ |
+| `test_postgres_migrations.py` | Empty DB → head; schema matches the models (autogenerate diff); native `uuid`/`timestamptz` types; expression indexes `lower(username)`/`lower(email)`; CHECK constraints. Upgrades a Google-only database (rev `3f9a1c2b7d10`) that holds a user, identity, ratings and a session, checks the data survives, then that PostgreSQL enforces the new constraints. Downgrade to rev `3f9a1c2b7d10`, then to base, and back up. |
+| `test_postgres_auth.py` | Registration signs in immediately (no email) → dashboard data (four rating pools); a password-reset mail lands as a real `.eml` outbox file (mode 0600); cookie flags, logout and revocation in the DB; password reset revoking sessions on two clients; profile edits persisting across logout; case-insensitive username clash; oversized input rejected before it reaches PostgreSQL; Google sign-up + onboarding; linking Google to a password account; refusal to merge by email. |
+| `test_postgres_concurrency.py` | Parallel sign-ups with one email or one username (unique constraints under READ COMMITTED); concurrent redemption of one reset token (conditional `UPDATE` + row lock); concurrent resets with one link; concurrent first Google sign-ins creating one user. |
+
+Google is simulated in these tests (`FakeGoogle`): a local RSA key signs the ID tokens and the
+PKCE challenge is enforced. No Google credentials are needed.
+
+### 2. Migrations by hand
+
+```bash
+cd backend
+.venv/bin/alembic heads        # exactly one head
+.venv/bin/alembic history      # 3f9a1c2b7d10 (Google, sessions, ratings) -> 8c2e5d4a9b31 (email + password)
+.venv/bin/alembic current      # what the dev database is at
+.venv/bin/alembic upgrade head --sql | less   # the exact PostgreSQL DDL, without running it
+```
+
+### 3. The running stack: `make smoke`
+
+With PostgreSQL, `make backend` and `make frontend` running, `make smoke`
+(`scripts/auth_smoke.py`) drives the real stack through the Next.js proxy on
+`http://localhost:3000`, exactly as a browser does:
+
+- **Proxy:** API reachable through it; anonymous visitors are redirected to `/login`.
+- **Sign-up:** register; the response sets the session cookie and `/dashboard` loads at once.
+- **Login:** a wrong password is refused; login sets the cookie and loads `/dashboard`.
+- **Session:** profile edits need the CSRF token; logout revokes the session; the profile
+  survives logout.
+- **Recovery:** a password reset signs out both "devices".
+- **CSRF:** a login with a foreign `Origin` is refused.
+
+It creates one `smoke<hex>@example.com` account and prints the SQL to delete it. Sign-up is
+limited to 10 per IP per hour, so don't run it in a tight loop.
+
+### 4. In the browser (manual checklist)
+
+1. `/register`: inline errors (bad email, short password, mismatch, taken username), loading
+   state on submit, then you land on `/dashboard` already signed in.
+2. Sign out, then `/login`: a wrong password gives a generic error. Sign in, and `/dashboard` and the account
+   menu show your username. Log out from the account menu.
+3. `/forgot-password` → newest outbox mail → `/reset-password#token=…` → new password → sign in.
+4. Settings → Account lists "Email & password". "Link a Google account" needs Google
+   credentials (see `docs/AUTHENTICATION.md`).
+5. Google sign-in (`/login` → *Continue with Google*) needs a Google Cloud OAuth client,
+   including the redirect URI `http://localhost:3000/api/v1/auth/google/callback`. Without one,
+   the button is shown disabled.
+
+### Reading the development outbox
+
+```bash
+ls -lt backend/.mail-outbox/ | head                  # newest first; files are mode 0600
+less "backend/.mail-outbox/$(ls -t backend/.mail-outbox | head -1)"
+grep -l 'X-Chessway-Template: reset_password' backend/.mail-outbox/*.eml | tail -1
+```
+
+Each file is a standard RFC 5322 message; any mail client opens `.eml` files. The links put the
+token after `#`, so it never reaches server logs. The directory is git-ignored and readable only
+by you. Production refuses `MAIL_BACKEND=outbox`. Delete old messages any time with
+`rm backend/.mail-outbox/*.eml`.
+
 ## Adding backend functionality
 
 1. Put Pydantic schemas in `modules/<name>/schemas.py`, ORM models in `models.py` and logic in
@@ -82,6 +254,8 @@ To reset the native database (destructive):
 | All checks (mirrors CI) | `make check`                              |
 | Format everything       | `make format`                             |
 | Backend tests           | `make test`                               |
+| PostgreSQL integration  | `make test-postgres` (needs the server)   |
+| Running-stack auth test | `make smoke` (needs backend + frontend)   |
 | Backend lint & types    | `ruff check .`, `mypy app tests`          |
 | Frontend                | `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm test` |
 
@@ -91,4 +265,26 @@ and on every pull request.
 ## Secrets
 
 Never commit `.env`; it's in `.gitignore`. `.env.example` holds placeholders only. The
-OpenRouter key will be read only by the backend.
+OpenRouter key (`OPENROUTER_API_KEY`) is read only by the backend. Without it the coach says it isn't
+configured (HTTP 503) and nothing is faked. Choose the model with `OPENROUTER_MODEL`.
+
+## AI coach and move annotations
+
+- Apply the coach tables with `make migrate` (revision `b4f1d6a07c92`, additive).
+- Annotations come from Stockfish output; analyses made before the runner-up line was recorded
+  can be refined from the game review page ("Refine annotations").
+- Tests: `.venv/bin/pytest tests/test_annotations.py tests/test_coach.py tests/test_insights.py`
+  (no network, no engine, no API key). `tests/test_stockfish_real.py` uses the real Stockfish
+  binary when installed. `make test-postgres` includes the coach on PostgreSQL.
+
+## Local test account
+
+```sh
+make create-test-user          # creates chessway-test@example.com, prints a random password once
+make reset-test-user-password  # explicit: new random password, signs the account out everywhere
+```
+
+Sign in at `/login`; there is no second factor or email step, and the account is already
+onboarded, so it lands on `/dashboard`. Re-running `create-test-user` never changes an existing
+account. Both commands refuse to run unless `ENVIRONMENT=development` and the database is local.
+(`.local` addresses are rejected by the app's email validation, hence `example.com`.)

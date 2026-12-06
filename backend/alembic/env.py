@@ -9,11 +9,14 @@ from app.core.config import get_settings
 from app.db.models import Base
 
 config = context.config
-if config.config_file_name is not None:
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
-database_url = get_settings().database_url
+# Tests pass an explicit URL via Config.attributes; normally it comes from settings.
+database_url: str = config.attributes.get("database_url") or get_settings().database_url
+# Migrations run synchronously: play mode's aiosqlite URL becomes plain sqlite.
+database_url = database_url.replace("sqlite+aiosqlite:", "sqlite:", 1)
 
 
 def run_migrations_offline() -> None:

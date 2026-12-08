@@ -9,6 +9,7 @@ from app.modules.auth.models import AuthIdentity, AuthToken, UserSession
 from app.modules.chesscom.models import ChessComAccount, GameArchiveSync
 from app.modules.coach.models import CoachMessage, CoachSession
 from app.modules.games.models import ImportedGame
+from app.modules.play.models import PlayGame
 from app.modules.ratings.models import Rating
 from app.modules.trainer.models import (
     TrainerAttempt,
@@ -29,6 +30,7 @@ __all__ = [
     "GameAnalysis",
     "GameArchiveSync",
     "ImportedGame",
+    "PlayGame",
     "Rating",
     "TrainerAttempt",
     "TrainerExercise",

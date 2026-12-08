@@ -20,7 +20,7 @@ from app.db.models import Base
 from tests.integration.conftest import alembic_config, drop_everything
 
 GOOGLE_ONLY = "3f9a1c2b7d10"
-HEAD = "c7a2e9f15b38"
+HEAD = "d9b3f2a60e41"
 TABLES = {
     "users",
     "auth_identities",
@@ -38,6 +38,7 @@ TABLES = {
     "trainer_attempts",
     "trainer_messages",
     "trainer_profile_cache",
+    "play_games",
 }
 
 
@@ -223,3 +224,28 @@ def test_google_only_database_upgrades_with_data_intact(pg_url: str, pg_engine: 
     command.upgrade(config, "head")
     with pg_engine.connect() as conn:
         assert _version(conn) == HEAD
+
+
+def test_play_games_migration_downgrades_one_step_and_is_additive(
+    pg_url: str, pg_engine: Engine
+) -> None:
+    config = alembic_config(pg_url)
+    command.upgrade(config, "head")
+    with pg_engine.connect() as conn:
+        assert "play_games" in inspect(conn).get_table_names()
+        assert {"ix_play_games_user_status", "uq_play_games_one_active_per_user"} <= {
+            ix["name"] for ix in inspect(conn).get_indexes("play_games")
+        }
+        assert _checks(conn, "play_games") >= {
+            "ck_play_games_skill_level_range",
+            "ck_play_games_uci_elo_range",
+            "ck_play_games_completed_has_result",
+            "ck_play_games_active_has_no_result",
+        }
+    command.downgrade(config, "c7a2e9f15b38")
+    with pg_engine.connect() as conn:
+        tables = set(inspect(conn).get_table_names())
+        assert "play_games" not in tables
+        assert TABLES - {"play_games"} <= tables
+        assert _version(conn) == "c7a2e9f15b38"
+    command.upgrade(config, "head")

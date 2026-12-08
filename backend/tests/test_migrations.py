@@ -55,6 +55,7 @@ def test_upgrade_matches_models_and_downgrade_is_clean(tmp_path: Path) -> None:
                 "trainer_attempts",
                 "trainer_messages",
                 "trainer_profile_cache",
+                "play_games",
             }
             assert tables <= set(inspect(conn).get_table_names())
 
@@ -130,9 +131,10 @@ def test_migration_scripts_load_outside_a_migration_run() -> None:
     """`alembic heads/history/current` import every script without an active
     migration context, so module-level `op.*` calls would crash them."""
     script = ScriptDirectory.from_config(_config("sqlite://"))
-    assert script.get_heads() == ["c7a2e9f15b38"]
+    assert script.get_heads() == ["d9b3f2a60e41"]
     revisions = [rev.revision for rev in script.walk_revisions()]
     assert revisions == [
+        "d9b3f2a60e41",
         "c7a2e9f15b38",
         "b4f1d6a07c92",
         "5d7e2a91c4f3",

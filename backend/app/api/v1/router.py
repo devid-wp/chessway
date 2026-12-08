@@ -10,6 +10,7 @@ from app.modules.coach.router import router as coach_router
 from app.modules.games.router import router as games_router
 from app.modules.health.router import router as health_router
 from app.modules.openings.router import router as openings_router
+from app.modules.play.router import router as play_router
 from app.modules.puzzles.router import router as puzzles_router
 from app.modules.trainer.router import router as trainer_router
 from app.modules.users.router import router as users_router
@@ -28,5 +29,6 @@ for module_router in (
     puzzles_router,
     coach_router,
     trainer_router,
+    play_router,
 ):
     api_router.include_router(module_router)

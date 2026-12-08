@@ -133,6 +133,8 @@ class Settings(BaseSettings):
     analysis_hash_mb: int = 64
     # Games analysed at the same time (each one runs its own engine process).
     analysis_max_concurrent: int = 1
+    # Depth of the objective evaluation of every move in a game played in Chessway.
+    play_analysis_depth: int = 12
 
     @model_validator(mode="after")
     def _check_production_secrets(self) -> Self:

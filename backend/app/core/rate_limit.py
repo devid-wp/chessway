@@ -47,6 +47,8 @@ COACH_PER_USER = Limit("coach-hour", 40, 60 * 60)
 # AI Trainer searches on Stockfish (building an exercise, checking a move the engine has not
 # certified yet). Cheap next to a model call, but each one starts an engine process.
 TRAINER_ENGINE_PER_USER = Limit("trainer-engine", 60, 60)
+# One engine turn (analysis of the move + the opponent's reply) per request.
+PLAY_ENGINE_PER_USER = Limit("play-engine", 120, 60)
 
 
 class RateLimiter(Protocol):

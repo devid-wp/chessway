@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import shutil
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager, suppress
 from typing import Any, Protocol
@@ -23,6 +24,8 @@ PV_MAX_PLIES = 10
 # Lines per position: the best move and its runner-up. The runner-up is what lets the
 # annotator tell a practically unique move from one of several equally good ones.
 ALTERNATIVE_LINES = 2
+# Stockfish's own defaults: no strength limit, Skill Level 20.
+ELO_FULL, SKILL_FULL = 3190, 20
 
 
 class EngineUnavailableError(Exception):
@@ -40,6 +43,15 @@ class PositionAnalyzer(Protocol):
 
         Entries: `move_uci`, `move_san`, `cp`/`mate` (White's view), `pv` (SAN), `depth`.
         Empty for a finished game.
+        """
+
+    async def play(
+        self, board: chess.Board, *, skill_level: int, uci_elo: int | None, move_time_ms: int
+    ) -> dict[str, Any]:
+        """The engine's move as an opponent of the given strength (see `StockfishAnalyzer.play`).
+
+        Entries: `move_uci`, `move_san`, `time_ms` (measured). Analysis calls on the same
+        analyzer always run at full strength, whatever was requested here.
         """
 
 
@@ -148,6 +160,42 @@ class StockfishAnalyzer:
                 }
             )
         return result
+
+    async def play(
+        self, board: chess.Board, *, skill_level: int, uci_elo: int | None, move_time_ms: int
+    ) -> dict[str, Any]:
+        """Choose a move with Stockfish's own strength limits, then restore full strength.
+
+        `UCI_Elo` (with `UCI_LimitStrength`) when given, else `Skill Level`. The result is an
+        approximation of that strength, never a guaranteed rating.
+        """
+        if terminal_evaluation(board) is not None or not any(board.legal_moves):
+            raise ValueError("The game is over: the engine has no move to make.")
+        limited = self._supported(
+            {
+                "UCI_LimitStrength": uci_elo is not None,
+                "UCI_Elo": uci_elo if uci_elo is not None else ELO_FULL,
+                "Skill Level": skill_level,
+            }
+        )
+        full = self._supported({"UCI_LimitStrength": False, "Skill Level": SKILL_FULL})
+        started = time.perf_counter()
+        await self._engine.configure(limited)
+        try:
+            result = await self._engine.play(board, chess.engine.Limit(time=move_time_ms / 1000))
+        finally:
+            await self._engine.configure(full)
+        move = result.move
+        if move is None or move not in board.legal_moves:
+            raise ValueError("Stockfish returned no legal move.")
+        return {
+            "move_uci": move.uci(),
+            "move_san": board.san(move),
+            "time_ms": round((time.perf_counter() - started) * 1000),
+        }
+
+    def _supported(self, options: dict[str, Any]) -> dict[str, Any]:
+        return {name: value for name, value in options.items() if name in self._engine.options}
 
 
 def _line_score(white: chess.engine.PovScore | None) -> tuple[int | None, int | None]:

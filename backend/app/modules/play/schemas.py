@@ -36,6 +36,9 @@ class StrengthRead(BaseModel):
     note: str
 
 
+Classification = Literal["best", "good", "inaccuracy", "mistake", "blunder"]
+
+
 class MoveRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -44,6 +47,21 @@ class MoveRead(BaseModel):
     san: str
     color: Literal["white", "black"]
     by: Literal["user", "engine"]
+    # Verified by the server's own Stockfish search (null until a move has been analysed).
+    classification: Classification | None = None
+    annotation: str | None = None
+    symbol: str | None = None
+    win_chance_loss: float | None = None
+
+
+class EvaluationRead(BaseModel):
+    """Latest stored evaluation, White's point of view."""
+
+    ply: int
+    cp: int | None
+    mate: int | None
+    white_win_chance: float
+    depth: int
 
 
 class GameRead(BaseModel):
@@ -56,6 +74,9 @@ class GameRead(BaseModel):
     turn: Literal["white", "black"]
     ply_count: int
     moves: list[MoveRead]
+    evaluation: EvaluationRead | None
+    # Active game and it is the opponent's turn (e.g. Black game before the first reply).
+    engine_to_move: bool
     in_check: bool
     # True when it is the user's turn (the engine's turn otherwise); false once finished.
     user_to_move: bool
@@ -79,3 +100,40 @@ class GameSummary(BaseModel):
     termination: str | None
     created_at: datetime
     updated_at: datetime
+
+
+class MoveFeedback(MoveRead):
+    """Verdict on the move just played, with the facts behind it."""
+
+    win_chance_before: float
+    win_chance_after: float
+    best_move_san: str | None
+    best_move_uci: str | None
+    explanation: str | None
+    reason: str | None
+    evidence: str | None
+
+
+class MoveSubmit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    uci: str = Field(min_length=4, max_length=5, pattern=r"^[a-hA-H][1-8][a-hA-H][1-8][qrbnQRBN]?$")
+
+
+class ProblemRead(BaseModel):
+    code: str
+    message: str
+
+
+class MoveResult(BaseModel):
+    game: GameRead
+    user_move: MoveFeedback | None
+    engine_move: MoveRead | None
+    # Set when the opponent could not answer: the user's move is saved; retry /engine-move.
+    engine_error: ProblemRead | None = None
+
+
+class DrawOfferResult(BaseModel):
+    accepted: bool
+    message: str
+    game: GameRead

@@ -117,3 +117,18 @@ async def test_deleting_the_user_deletes_their_games(
         await db.delete(user)
         await db.commit()
         assert await db.get(PlayGame, game_id) is None
+
+
+# Phase B scenarios rerun unchanged against PostgreSQL (JSONB positions, version column).
+from tests.test_play_moves import (  # noqa: E402, F401
+    test_a_blunder_is_classified_from_the_servers_own_evaluation,
+    test_a_second_move_while_the_first_is_processing_is_refused,
+    test_analysis_failure_changes_nothing_and_is_recoverable,
+    test_engine_delivers_checkmate,
+    test_missing_evaluation_after_the_reply_is_filled_in_later,
+    test_opponent_failure_keeps_the_analysed_user_move,
+    test_promotion_requires_a_piece_and_is_applied,
+    test_state_survives_reloading_and_resuming,
+    test_user_delivers_checkmate_and_the_engine_stays_silent,
+    test_user_move_is_analysed_and_the_opponent_replies,
+)

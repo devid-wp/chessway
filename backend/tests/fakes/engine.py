@@ -29,6 +29,10 @@ class FakeEngine:
     opened: int = 0
     gate: asyncio.Event | None = None
     fail: bool = False
+    # Opponent moves: scripted reply (UCI) by FEN, else the first legal move by UCI.
+    replies: dict[str, str] = field(default_factory=dict)
+    play_calls: list[dict[str, Any]] = field(default_factory=list)
+    fail_play: bool = False
 
     def score(self, board: chess.Board) -> int:
         """White-POV score of a position: an override, else the material balance."""
@@ -129,3 +133,20 @@ class _Analyzer:
             }
             for move, cp, mate in scored[: max(1, lines)]
         ]
+
+    async def play(
+        self, board: chess.Board, *, skill_level: int, uci_elo: int | None, move_time_ms: int
+    ) -> dict[str, Any]:
+        owner = self._owner
+        if owner.fail or owner.fail_play:
+            raise RuntimeError("engine crashed")
+        owner.play_calls.append(
+            {
+                "fen": board.fen(),
+                "skill_level": skill_level,
+                "uci_elo": uci_elo,
+                "move_time_ms": move_time_ms,
+            }
+        )
+        uci = owner.replies.get(board.fen()) or sorted(m.uci() for m in board.legal_moves)[0]
+        return {"move_uci": uci, "move_san": board.san(chess.Move.from_uci(uci)), "time_ms": 1}

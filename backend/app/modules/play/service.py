@@ -14,6 +14,7 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from app.core.errors import ApiError
 from app.db.types import utcnow
+from app.modules.analysis.evaluation import white_win_chance
 from app.modules.play import rules
 from app.modules.play import strength as st
 from app.modules.play.models import (
@@ -24,7 +25,14 @@ from app.modules.play.models import (
     PlayStatus,
     Termination,
 )
-from app.modules.play.schemas import GameCreate, GameRead, GameSummary, MoveRead, StrengthRead
+from app.modules.play.schemas import (
+    EvaluationRead,
+    GameCreate,
+    GameRead,
+    GameSummary,
+    MoveRead,
+    StrengthRead,
+)
 
 HTTP_404, HTTP_409 = 404, 409
 LIST_LIMIT = 50
@@ -208,7 +216,9 @@ def to_read(game: PlayGame) -> GameRead:
         fen=game.fen,
         turn=turn.value,
         ply_count=game.ply_count,
-        moves=[MoveRead.model_validate(m) for m in game.moves],
+        moves=moves_read(game),
+        evaluation=evaluation_read(game),
+        engine_to_move=active and turn is not game.player_color,
         in_check=board.is_check(),
         user_to_move=active and turn is game.player_color,
         claimable_draw=claim.value if claim else None,
@@ -218,6 +228,36 @@ def to_read(game: PlayGame) -> GameRead:
         created_at=game.created_at,
         updated_at=game.updated_at,
         completed_at=game.completed_at,
+    )
+
+
+def moves_read(game: PlayGame) -> list[MoveRead]:
+    verdicts = {c["ply"]: c for c in game.classifications}
+    moves = []
+    for entry in game.moves:
+        verdict = verdicts.get(entry["ply"], {})
+        moves.append(
+            MoveRead(
+                **entry,
+                classification=verdict.get("classification"),
+                annotation=verdict.get("annotation"),
+                symbol=verdict.get("symbol"),
+                win_chance_loss=verdict.get("win_chance_loss"),
+            )
+        )
+    return moves
+
+
+def evaluation_read(game: PlayGame) -> EvaluationRead | None:
+    if not game.positions:
+        return None
+    last = game.positions[-1]
+    return EvaluationRead(
+        ply=last["ply"],
+        cp=last.get("cp"),
+        mate=last.get("mate"),
+        white_win_chance=round(white_win_chance(last), 1),
+        depth=int(last.get("depth") or 0),
     )
 
 

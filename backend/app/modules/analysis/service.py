@@ -88,6 +88,10 @@ class AnalysisManager:
             logger.warning("Position search failed (%s)", type(exc).__name__)
             raise EngineUnavailableError("Stockfish could not analyse the position.") from exc
 
+    async def run_on_engine(self, work: Callable[[PositionAnalyzer], Awaitable[T]]) -> T:
+        """Several searches on ONE short-lived engine (a whole turn of a game being played)."""
+        return await self._on_engine(work)
+
     async def candidates(self, board: chess.Board, depth: int, lines: int) -> list[dict[str, Any]]:
         """Top `lines` first moves of `board` with scores (see `PositionAnalyzer.candidates`)."""
         return await self._on_engine(lambda a: a.candidates(board, depth, lines))
